@@ -1,6 +1,6 @@
 # Tema Şeması
 
-Bir Serçe teması, sadece **renk** ve **köşe yuvarlaklığı (radius)** değerlerinden oluşan düz bir JSON dosyasıdır. Başka hiçbir alan, script, CSS veya kod kabul edilmez — bu, üçüncü taraf temaların uygulamanın geri kalanını hiçbir şekilde etkileyemeyeceğini garanti eder.
+Bir Serçe teması, sadece **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)** ve **yazı kalınlığı (font-weight)** değerlerinden oluşan düz bir JSON dosyasıdır. Başka hiçbir alan, script, CSS veya kod kabul edilmez — bu, üçüncü taraf temaların uygulamanın geri kalanını hiçbir şekilde etkileyemeyeceğini garanti eder.
 
 Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `validate_theme_payload`) hem de üzerinde tanımlıdır — yani doğrudan veritabanına yazılsa bile bu kurallar atlanamaz.
 
@@ -16,7 +16,7 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 - `name` — string, tema adı (sunucudaki #tema-onay kanalına gönderirken kullanılır, veritabanı alanı ayrı tutulur).
 - `colors` — **zorunlu**, aşağıdaki 13 anahtardan istediğiniz kadarını içerebilen obje.
-- `radius` — **opsiyonel**, aşağıdaki 7 anahtardan istediğiniz kadarını içerebilen obje. Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan köşe yuvarlaklığı korunur.
+- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + yazı kalınlığı olmak üzere 15 anahtardan istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
 
 Şemada olmayan bir tema, otomatik yayınlanmaz; **her gönderim yayınlanmadan önce ekip tarafından elle incelenir** (bkz. [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
@@ -47,6 +47,10 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 ## `radius` — izin verilen anahtarlar
 
+Bu obje üç grup anahtar kabul eder; hepsi opsiyoneldir ve birbirinden bağımsız kullanılabilir.
+
+### Köşe yuvarlaklığı
+
 | Anahtar | Nerede kullanılır |
 |---|---|
 | `--radius` | Genel/temel köşe yuvarlaklığı |
@@ -59,13 +63,41 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 **Değer formatı:** sayı + `px`, `rem` veya `em` birimi. Örnek: `"0.75rem"`, `"12px"`, `"0px"` (tamamen köşeli/retro görünüm için).
 
+### Kenarlık kalınlığı (stroke)
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--stroke-thin` | Uygulamadaki standart (`border`, `border-t/-b/-l/-r/-x/-y`) kenarlıklar |
+| `--stroke-thick` | Zaten kalın çizilmiş (`border-2`) kenarlıklar |
+
+**Değer formatı:** köşe yuvarlaklığıyla aynı — sayı + `px`, `rem` veya `em`. Örnek: `"2px"`, `"3px"`. Varsayılan `--stroke-thin` uygulamada `1px`'e karşılık gelir; `--stroke-thick` `2px`'e. Daha "dolgun/pofuduk" butonlar için bu iki değeri büyütmek yeterlidir — köşe yuvarlaklığına dokunmanıza gerek yok.
+
+**İkisi birlikte için ortak regex:**
+
 ```
 ^[0-9.]+(px|rem|em)$
 ```
 
+### Yazı kalınlığı (font-weight)
+
+| Anahtar | Karşılık geldiği Tailwind sınıfı |
+|---|---|
+| `--font-weight-normal` | `font-normal` |
+| `--font-weight-medium` | `font-medium` |
+| `--font-weight-semibold` | `font-semibold` |
+| `--font-weight-bold` | `font-bold` |
+| `--font-weight-extrabold` | `font-extrabold` |
+| `--font-weight-black` | `font-black` |
+
+**Değer formatı:** `100`–`900` arası, yüzlük bir sayı (CSS `font-weight` standardı). Örnek: `"700"`, `"800"`. Uygulama genelinde en sık görülen sınıf `font-bold`dur — sadece `--font-weight-bold`'u büyütmek (ör. `"800"` veya `"900"`) bile belirgin bir "daha kalın/dolgun" his verir.
+
+```
+^[1-9]00$
+```
+
 ## Neden bu kadar kısıtlı?
 
-Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — kullanıcı bir temayı beğenmezse Ayarlar'dan veya bildirim üzerinden tek tıkla anında varsayılana dönebilmeli. Bunu garanti edebilmek için temalar **hiçbir zaman** CSS dosyasını değiştirmez; yalnızca yukarıdaki 20 CSS değişkeninin değerini `document.documentElement` üzerinde satır-içi olarak günceller. Şema dışına çıkan (ör. bilinmeyen bir anahtar, `url()` içeren bir değer, script) her gönderim veritabanı seviyesinde reddedilir.
+Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — kullanıcı bir temayı beğenmezse Ayarlar'dan veya bildirim üzerinden tek tıkla anında varsayılana dönebilmeli. Bunu garanti edebilmek için temalar **hiçbir zaman** CSS dosyasını değiştirmez; yalnızca yukarıdaki CSS değişkenlerinin değerini `document.documentElement` üzerinde satır-içi olarak günceller. Şema dışına çıkan (ör. bilinmeyen bir anahtar, `url()` içeren bir değer, script) her gönderim veritabanı seviyesinde reddedilir.
 
 ## Kontrast ve okunabilirlik rehberi
 
@@ -86,6 +118,6 @@ Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — 
 - [`gece-mavisi.json`](./examples/gece-mavisi.json)
 - [`kizil-alev.json`](./examples/kizil-alev.json)
 - [`orman-yesili.json`](./examples/orman-yesili.json)
-- [`retro-terminal.json`](./examples/retro-terminal.json) — radius alanının nasıl kullanıldığına dair örnek (tamamen köşeli görünüm)
+- [`retro-terminal.json`](./examples/retro-terminal.json) — tamamen köşeli görünüm (`--radius*: 0px`) + kalın kenarlık (`--stroke-thin`/`--stroke-thick`) + kalın metin (`--font-weight-bold: 800`) örneği
 - [`pastel-bulut.json`](./examples/pastel-bulut.json) — radius alanının kısmi kullanımına örnek
 - [`vintage-krem.json`](./examples/vintage-krem.json) — açık (light) bir temanın nasıl kurulacağına örnek, büyütülmüş radius ile dokulu/retro görünüm

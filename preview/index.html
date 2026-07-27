@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Serçe Tema Önizleme</title>
+<meta name="description" content="Serçe tema JSON'unuzu düzenleyip canlı arayüzde etkisini görün — hiçbir veri gönderilmez, tamamen tarayıcınızda çalışır." />
+<style>
+  :root {
+    --panel-bg: #0b0e16;
+    --panel-surface: #12141f;
+    --panel-border: #232636;
+    --panel-text: #e9ebf5;
+    --panel-muted: #8a8fa8;
+    --panel-accent: #7c5cff;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--panel-bg);
+    color: var(--panel-text);
+    font-family: var(--sans);
+  }
+  body {
+    padding: 24px 20px 60px;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  header.top {
+    margin-bottom: 20px;
+  }
+  header.top h1 {
+    font-size: 20px;
+    margin: 0 0 6px;
+    font-weight: 800;
+  }
+  header.top p {
+    margin: 0;
+    color: var(--panel-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 760px;
+  }
+  header.top a {
+    color: var(--panel-accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  header.top a:hover { text-decoration: underline; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .panel + .panel { margin-top: 16px; }
+  .panel h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--panel-muted);
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+
+  select#presetSelect {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: #191c29;
+    color: var(--panel-text);
+    font-size: 13px;
+    font-family: var(--sans);
+  }
+
+  textarea#jsonInput {
+    width: 100%;
+    min-height: 360px;
+    resize: vertical;
+    background: #0d0f18;
+    color: #d7ffdd;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-top: 10px;
+    tab-size: 2;
+  }
+  textarea#jsonInput:focus {
+    outline: none;
+    border-color: var(--panel-accent);
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  button.btn {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: #191c29;
+    color: var(--panel-text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  button.btn:hover { background: #20243424; border-color: #2c3048; }
+  button.btn.primary {
+    background: var(--panel-accent);
+    border-color: var(--panel-accent);
+    color: white;
+  }
+  button.btn.primary:hover { filter: brightness(1.08); }
+
+  #status {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  #status.ok {
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.35);
+    color: #6ee7b7;
+  }
+  #status.err {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.35);
+    color: #fca5a5;
+  }
+  #status ul { margin: 6px 0 0; padding-left: 18px; }
+  #status code { font-family: var(--mono); }
+
+  .contrast-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .contrast-row:last-child { border-bottom: none; }
+  .contrast-badge {
+    font-weight: 800;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .contrast-badge.good { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+  .contrast-badge.warn { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .contrast-badge.bad { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+  /* ————— Mock arayüz (sağ panel) ————— */
+  .device {
+    background: var(--color-bg, #070b16);
+    border: 1px solid var(--color-border, #283355);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .device-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+  }
+  .device-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: var(--font-weight-black, 900);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--color-text, #eef1fb);
+  }
+  .device-brand .dot {
+    width: 20px; height: 20px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--color-accent, #7c5cff), var(--color-secondary, #f05bb0));
+  }
+  .bell {
+    width: 30px; height: 30px; border-radius: var(--radius-lg, .5rem);
+    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    background: var(--color-surface, #121a30);
+    display: grid; place-items: center;
+    color: var(--color-muted, #8b93b4);
+    font-size: 13px;
+  }
+
+  .device-body {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    min-height: 420px;
+  }
+  .device-rail {
+    border-right: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .rail-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-xl, .75rem);
+    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    background: var(--color-surface, #121a30);
+    display: grid; place-items: center;
+    font-size: 14px;
+    color: var(--color-muted, #8b93b4);
+  }
+  .rail-icon.active {
+    border-color: var(--color-accent, #7c5cff);
+    color: var(--color-accent, #7c5cff);
+    background: var(--color-surface-2, #1c2745);
+  }
+
+  .device-main {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    font-weight: var(--font-weight-bold, 700);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted, #8b93b4);
+  }
+
+  .server-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-2xl, 1rem);
+    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    background: var(--color-surface, #121a30);
+  }
+  .server-card .left { display: flex; align-items: center; gap: 10px; }
+  .server-avatar {
+    width: 38px; height: 38px; border-radius: var(--radius-xl, .75rem);
+    background: linear-gradient(135deg, var(--color-accent, #7c5cff), var(--color-cyber, #46cdff));
+    display: grid; place-items: center;
+    font-size: 15px;
+  }
+  .server-card .name {
+    font-weight: var(--font-weight-bold, 700);
+    font-size: 13.5px;
+    color: var(--color-text, #eef1fb);
+  }
+  .server-card .meta {
+    font-size: 11.5px;
+    color: var(--color-muted, #8b93b4);
+    margin-top: 2px;
+  }
+  .pill {
+    font-size: 9.5px;
+    font-weight: var(--font-weight-bold, 700);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--color-surface-2, #1c2745);
+    color: var(--color-muted, #8b93b4);
+    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+  }
+
+  .btn-row { display: flex; gap: 8px; }
+  .mock-btn {
+    padding: 9px 16px;
+    border-radius: var(--radius-lg, .5rem);
+    font-size: 12.5px;
+    font-weight: var(--font-weight-bold, 700);
+    border: var(--stroke-thin, 1px) solid transparent;
+    cursor: default;
+  }
+  .mock-btn.primary {
+    background: var(--color-accent, #7c5cff);
+    color: white;
+    box-shadow: 0 8px 20px -10px var(--color-accent, #7c5cff);
+  }
+  .mock-btn.secondary {
+    background: var(--color-surface-2, #1c2745);
+    border-color: var(--color-border, #283355);
+    color: var(--color-text, #eef1fb);
+  }
+  .mock-btn.thick {
+    border-width: var(--stroke-thick, 2px);
+    border-style: solid;
+    border-color: var(--color-accent, #7c5cff);
+    background: transparent;
+    color: var(--color-accent, #7c5cff);
+  }
+
+  .stat-row { display: flex; gap: 10px; }
+  .stat-card {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: var(--radius-lg, .5rem);
+    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    background: var(--color-surface, #121a30);
+  }
+  .stat-card .label { font-size: 10px; color: var(--color-muted, #8b93b4); font-weight: var(--font-weight-semibold, 600); }
+  .stat-card .value { font-size: 15px; color: var(--color-text, #eef1fb); font-weight: var(--font-weight-black, 900); margin-top: 2px; }
+  .stat-card.success .value { color: var(--color-success, #10b981); }
+  .stat-card.warning .value { color: var(--color-warning, #f59e0b); }
+  .stat-card.danger .value { color: var(--color-danger, #ef4444); }
+
+  .msg-row {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-lg, .5rem);
+    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    background: var(--color-surface, #121a30);
+  }
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: var(--radius-lg, .5rem);
+    background: var(--color-secondary, #f05bb0);
+    flex-shrink: 0;
+  }
+  .msg-name { font-size: 12.5px; font-weight: var(--font-weight-bold, 700); color: var(--color-text, #eef1fb); }
+  .msg-name .accent { color: var(--color-accent, #7c5cff); }
+  .msg-time { font-size: 10.5px; color: var(--color-muted, #8b93b4); font-weight: var(--font-weight-normal, 400); margin-left: 6px; }
+  .msg-body { font-size: 12px; color: var(--color-text, #eef1fb); margin-top: 3px; line-height: 1.5; }
+  .msg-body .muted { color: var(--color-muted, #8b93b4); }
+
+  footer.note {
+    margin-top: 26px;
+    font-size: 11.5px;
+    color: var(--panel-muted);
+    line-height: 1.7;
+    max-width: 760px;
+  }
+  footer.note code { font-family: var(--mono); }
+  footer.note a { color: var(--panel-accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>🎨 Serçe Tema Önizleme</h1>
+    <p>
+      Tema JSON'unuzu solda düzenleyin, sağda Serçe arayüzünün gerçek CSS değişkenleriyle
+      birebir eşleşen bir mock önizlemede anında görün. Hiçbir şey herhangi bir sunucuya
+      gönderilmez — tamamen bu sayfada, tarayıcınızda çalışır. Şema detayları için
+      <a href="../THEME_SCHEMA.md">THEME_SCHEMA.md</a>, gönderim adımları için
+      <a href="../CONTRIBUTING.md">CONTRIBUTING.md</a>.
+    </p>
+  </header>
+
+  <div class="grid">
+    <!-- SOL: kontroller -->
+    <div>
+      <div class="panel">
+        <h2>Hazır tema yükle</h2>
+        <select id="presetSelect">
+          <option value="">— seç —</option>
+          <option value="gece-mavisi">Gece Mavisi (resmi)</option>
+          <option value="kizil-alev">Kızıl Alev (resmi)</option>
+          <option value="orman-yesili">Orman Yeşili (resmi)</option>
+          <option value="retro-terminal">Retro Terminal (resmi) — stroke + font-weight örneği</option>
+          <option value="pastel-bulut">Pastel Bulut (resmi)</option>
+          <option value="vintage-krem">Vintage Krem (resmi)</option>
+          <option value="bos-sablon">Boş şablon</option>
+        </select>
+
+        <h2 style="margin-top:16px">Tema JSON'u</h2>
+        <textarea id="jsonInput" spellcheck="false"></textarea>
+
+        <div class="row">
+          <button class="btn primary" id="applyBtn">Önizlemeye uygula</button>
+          <button class="btn" id="copyBtn">Kopyala</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="resetBtn">Standart Serçe temasına dön</button>
+        </div>
+
+        <div id="status"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Kontrast kontrolü</h2>
+        <div id="contrastBox">
+          <p style="font-size:12px; color:var(--panel-muted); margin:0;">Geçerli bir tema uygulayın.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAĞ: canlı mock önizleme -->
+    <div class="panel" style="position: sticky; top: 20px;">
+      <h2>Canlı önizleme</h2>
+      <div class="device" id="device">
+        <div class="device-topbar">
+          <div class="device-brand"><span class="dot"></span> SERÇE</div>
+          <div class="bell">🔔</div>
+        </div>
+        <div class="device-body">
+          <div class="device-rail">
+            <div class="rail-icon active">🏠</div>
+            <div class="rail-icon">🎙️</div>
+            <div class="rail-icon">👥</div>
+            <div class="rail-icon">🧭</div>
+          </div>
+          <div class="device-main">
+            <div class="eyebrow">Sunucuların</div>
+
+            <div class="server-card">
+              <div class="left">
+                <div class="server-avatar">🐦</div>
+                <div>
+                  <div class="name">Serçe Temaları</div>
+                  <div class="meta">Özel · 128 üye</div>
+                </div>
+              </div>
+              <span class="pill">Resmi</span>
+            </div>
+
+            <div class="btn-row">
+              <button class="mock-btn primary">Uygula</button>
+              <button class="mock-btn secondary">Vazgeç</button>
+              <button class="mock-btn thick">İnce/kalın</button>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-card success"><div class="label">Başarı</div><div class="value">✓ 12</div></div>
+              <div class="stat-card warning"><div class="label">Uyarı</div><div class="value">! 3</div></div>
+              <div class="stat-card danger"><div class="label">Hata</div><div class="value">✕ 1</div></div>
+            </div>
+
+            <div class="msg-row">
+              <div class="msg-avatar"></div>
+              <div>
+                <div class="msg-name">tema_botu <span class="accent">#temalar</span><span class="msg-time">az önce</span></div>
+                <div class="msg-body">Yeni bir tema onaylandı! <span class="muted">Ayarlar → Tema'dan deneyebilirsin.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="note">
+    Bu panel, Serçe'nin gerçek tema motorunun (<code>themeEngine.ts</code>) yaptığı aynı işlemi
+    yapar: sadece yukarıdaki CSS değişkenlerinin değerini değiştirir, hiçbir dosya veya script
+    çalıştırmaz. Doğrulama kuralları, Serçe'nin veritabanındaki <code>validate_theme_payload</code>
+    fonksiyonuyla birebir aynıdır — burada geçerli görünen bir tema, #tema-onay'a gönderildiğinde
+    de aynı şekilde kabul edilir.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PRESETS = {
+    "gece-mavisi": {
+      name: "Gece Mavisi",
+      colors: {
+        "--color-bg": "#060a14", "--color-surface": "#0f1830", "--color-surface-2": "#172244",
+        "--color-border": "#253158", "--color-text": "#eef2fb", "--color-muted": "#8a94b8",
+        "--color-accent": "#3b82f6", "--color-accent-glow": "#60a5fa", "--color-secondary": "#06b6d4",
+        "--color-cyber": "#22d3ee", "--color-success": "#10b981", "--color-warning": "#f59e0b",
+        "--color-danger": "#ef4444"
+      },
+      radius: {}
+    },
+    "kizil-alev": {
+      name: "Kızıl Alev",
+      colors: {
+        "--color-bg": "#150808", "--color-surface": "#241010", "--color-surface-2": "#331616",
+        "--color-border": "#4a1f1f", "--color-text": "#fbeeee", "--color-muted": "#b88a8a",
+        "--color-accent": "#ef4444", "--color-accent-glow": "#f87171", "--color-secondary": "#f97316",
+        "--color-cyber": "#fbbf24", "--color-success": "#10b981", "--color-warning": "#f59e0b",
+        "--color-danger": "#dc2626"
+      },
+      radius: {}
+    },
+    "orman-yesili": {
+      name: "Orman Yeşili",
+      colors: {
+        "--color-bg": "#071410", "--color-surface": "#0f241c", "--color-surface-2": "#163328",
+        "--color-border": "#1f4a38", "--color-text": "#eefbf3", "--color-muted": "#8ab89f",
+        "--color-accent": "#10b981", "--color-accent-glow": "#34d399", "--color-secondary": "#84cc16",
+        "--color-cyber": "#2dd4bf", "--color-success": "#22c55e", "--color-warning": "#f59e0b",
+        "--color-danger": "#ef4444"
+      },
+      radius: {}
+    },
+    "retro-terminal": {
+      name: "Retro Terminal",
+      colors: {
+        "--color-bg": "#000000", "--color-surface": "#0a0f0a", "--color-surface-2": "#111a11",
+        "--color-border": "#1f3d1f", "--color-text": "#baffc9", "--color-muted": "#5f9e6f",
+        "--color-accent": "#22c55e", "--color-accent-glow": "#4ade80", "--color-secondary": "#16a34a",
+        "--color-cyber": "#86efac", "--color-success": "#22c55e", "--color-warning": "#eab308",
+        "--color-danger": "#ef4444"
+      },
+      radius: {
+        "--radius": "0px", "--radius-sm": "0px", "--radius-md": "0px", "--radius-lg": "0px",
+        "--radius-xl": "0px", "--radius-2xl": "0px", "--radius-3xl": "0px",
+        "--stroke-thin": "2px", "--stroke-thick": "3px", "--font-weight-bold": "800"
+      }
+    },
+    "pastel-bulut": {
+      name: "Pastel Bulut",
+      colors: {
+        "--color-bg": "#171423", "--color-surface": "#211d34", "--color-surface-2": "#2b2545",
+        "--color-border": "#3a3358", "--color-text": "#f5f0ff", "--color-muted": "#a99fc9",
+        "--color-accent": "#c084fc", "--color-accent-glow": "#e0aaff", "--color-secondary": "#f9a8d4",
+        "--color-cyber": "#93c5fd", "--color-success": "#86efac", "--color-warning": "#fde68a",
+        "--color-danger": "#fca5a5"
+      },
+      radius: { "--radius-lg": "0.75rem", "--radius-xl": "1rem", "--radius-2xl": "1.25rem" }
+    },
+    "vintage-krem": {
+      name: "Vintage Krem",
+      colors: {
+        "--color-bg": "#f2ead6", "--color-surface": "#e8ddc4", "--color-surface-2": "#dccca8",
+        "--color-border": "#b7a173", "--color-text": "#2e2211", "--color-muted": "#6b5a3d",
+        "--color-accent": "#a8571f", "--color-accent-glow": "#d0793a", "--color-secondary": "#5c6b47",
+        "--color-cyber": "#3f6b6b", "--color-success": "#4a7c3f", "--color-warning": "#b5872a",
+        "--color-danger": "#a83232"
+      },
+      radius: {
+        "--radius": "0.75rem", "--radius-sm": "0.5rem", "--radius-md": "0.625rem",
+        "--radius-lg": "0.875rem", "--radius-xl": "1.125rem", "--radius-2xl": "1.375rem", "--radius-3xl": "1.75rem"
+      }
+    },
+    "bos-sablon": {
+      name: "Yeni Temam",
+      colors: {
+        "--color-bg": "#0b0e16", "--color-surface": "#141826", "--color-surface-2": "#1c2233",
+        "--color-border": "#2a3145", "--color-text": "#f2f4fb", "--color-muted": "#9298b3",
+        "--color-accent": "#7c5cff", "--color-accent-glow": "#a586ff", "--color-secondary": "#f05bb0",
+        "--color-cyber": "#46cdff", "--color-success": "#10b981", "--color-warning": "#f59e0b",
+        "--color-danger": "#ef4444"
+      },
+      radius: {}
+    }
+  };
+
+  // validate_theme_payload (Postgres) ile BİREBİR aynı allowlist + regex kuralları.
+  var ALLOWED_COLORS = [
+    "--color-bg", "--color-surface", "--color-surface-2", "--color-border",
+    "--color-text", "--color-muted", "--color-accent", "--color-accent-glow",
+    "--color-secondary", "--color-cyber", "--color-success", "--color-warning", "--color-danger"
+  ];
+  var ALLOWED_LENGTH_KEYS = [
+    "--radius", "--radius-sm", "--radius-md", "--radius-lg", "--radius-xl", "--radius-2xl", "--radius-3xl",
+    "--stroke-thin", "--stroke-thick"
+  ];
+  var ALLOWED_WEIGHT_KEYS = [
+    "--font-weight-normal", "--font-weight-medium", "--font-weight-semibold",
+    "--font-weight-bold", "--font-weight-extrabold", "--font-weight-black"
+  ];
+  var ALL_APPLIED_KEYS = ALLOWED_COLORS.concat(ALLOWED_LENGTH_KEYS, ALLOWED_WEIGHT_KEYS);
+
+  var RE_COLOR_HEX = /^#[0-9a-f]{6}$/i;
+  var RE_COLOR_RGB = /^rgba?\(/i;
+  var RE_LENGTH = /^[0-9.]+(px|rem|em)$/i;
+  var RE_WEIGHT = /^[1-9]00$/;
+
+  var jsonInput = document.getElementById("jsonInput");
+  var statusBox = document.getElementById("status");
+  var device = document.getElementById("device");
+  var presetSelect = document.getElementById("presetSelect");
+  var contrastBox = document.getElementById("contrastBox");
+
+  function validateTheme(payload) {
+    var errors = [];
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return ["THEME_INVALID: kök değer bir obje olmalı"];
+    }
+    if (typeof payload.name !== "string" || !payload.name.trim()) {
+      errors.push("THEME_INVALID: “name” string ve boş olmayan bir alan olmalı");
+    }
+    var colors = payload.colors;
+    if (!colors || typeof colors !== "object" || Array.isArray(colors)) {
+      errors.push("THEME_INVALID: colors bir obje olmalı");
+    } else {
+      Object.keys(colors).forEach(function (key) {
+        var val = String(colors[key]);
+        if (ALLOWED_COLORS.indexOf(key) === -1) {
+          errors.push("THEME_INVALID: bilinmeyen anahtar " + key);
+        } else if (!RE_COLOR_HEX.test(val) && !RE_COLOR_RGB.test(val)) {
+          errors.push("THEME_INVALID: geçersiz renk değeri " + key + " = " + val);
+        }
+      });
+    }
+    var radius = payload.radius;
+    if (radius !== undefined && radius !== null) {
+      if (typeof radius !== "object" || Array.isArray(radius)) {
+        errors.push("THEME_INVALID: radius bir obje olmalı");
+      } else {
+        Object.keys(radius).forEach(function (key) {
+          var val = String(radius[key]);
+          if (ALLOWED_LENGTH_KEYS.indexOf(key) !== -1) {
+            if (!RE_LENGTH.test(val)) {
+              errors.push("THEME_INVALID: geçersiz değer " + key + " = " + val);
+            }
+          } else if (ALLOWED_WEIGHT_KEYS.indexOf(key) !== -1) {
+            if (!RE_WEIGHT.test(val)) {
+              errors.push("THEME_INVALID: geçersiz yazı kalınlığı " + key + " = " + val + " (100-900 arası, yüzlük)");
+            }
+          } else {
+            errors.push("THEME_INVALID: bilinmeyen anahtar " + key);
+          }
+        });
+      }
+    }
+    return errors;
+  }
+
+  function applyToDevice(payload) {
+    ALL_APPLIED_KEYS.forEach(function (k) { device.style.removeProperty(k); });
+    Object.keys(payload.colors || {}).forEach(function (k) { device.style.setProperty(k, payload.colors[k]); });
+    Object.keys(payload.radius || {}).forEach(function (k) { device.style.setProperty(k, payload.radius[k]); });
+    updateContrast(payload.colors || {});
+  }
+
+  function resetDevice() {
+    ALL_APPLIED_KEYS.forEach(function (k) { device.style.removeProperty(k); });
+    contrastBox.innerHTML = '<p style="font-size:12px; color:var(--panel-muted); margin:0;">Geçerli bir tema uygulayın.</p>';
+  }
+
+  function hexToRgb(hex) {
+    var m = hex.replace("#", "");
+    if (m.length !== 6) return null;
+    return {
+      r: parseInt(m.substring(0, 2), 16),
+      g: parseInt(m.substring(2, 4), 16),
+      b: parseInt(m.substring(4, 6), 16)
+    };
+  }
+
+  function relLuminance(rgb) {
+    function ch(c) {
+      var v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    return 0.2126 * ch(rgb.r) + 0.7152 * ch(rgb.g) + 0.0722 * ch(rgb.b);
+  }
+
+  function contrastRatio(hexA, hexB) {
+    var a = hexToRgb(hexA), b = hexToRgb(hexB);
+    if (!a || !b) return null;
+    var la = relLuminance(a) + 0.05, lb = relLuminance(b) + 0.05;
+    return la > lb ? la / lb : lb / la;
+  }
+
+  function badge(ratio, goodAt, warnAt) {
+    if (ratio === null) return '<span class="contrast-badge warn">? —</span>';
+    var cls = ratio >= goodAt ? "good" : ratio >= warnAt ? "warn" : "bad";
+    return '<span class="contrast-badge ' + cls + '">' + ratio.toFixed(2) + ":1</span>";
+  }
+
+  function updateContrast(colors) {
+    var pairs = [
+      ["Metin / Arka plan", colors["--color-text"], colors["--color-bg"], 4.5, 3],
+      ["İkincil metin / Arka plan", colors["--color-muted"], colors["--color-bg"], 3, 2],
+      ["Kenarlık / Arka plan", colors["--color-border"], colors["--color-bg"], 1.6, 1.15]
+    ];
+    var html = "";
+    pairs.forEach(function (p) {
+      var label = p[0], hexA = p[1], hexB = p[2], goodAt = p[3], warnAt = p[4];
+      var ratio = (hexA && hexB && RE_COLOR_HEX.test(hexA) && RE_COLOR_HEX.test(hexB))
+        ? contrastRatio(hexA, hexB) : null;
+      html += '<div class="contrast-row"><span>' + label + '</span>' + badge(ratio, goodAt, warnAt) + '</div>';
+    });
+    html += '<p style="font-size:10.5px; color:var(--panel-muted); margin:8px 0 0; line-height:1.5;">' +
+      'WCAG AA hedefi metin için en az 4.5:1. rgba()/rgb() renkler için kontrast hesaplanamaz.</p>';
+    contrastBox.innerHTML = html;
+  }
+
+  function setStatus(errors) {
+    if (errors.length === 0) {
+      statusBox.className = "ok";
+      statusBox.innerHTML = "✓ Geçerli — bu tema #tema-onay'a gönderilebilir.";
+    } else {
+      statusBox.className = "err";
+      statusBox.innerHTML = "✕ " + errors.length + " sorun bulundu (bu haliyle asla #temalar kanalına yayınlanmaz):" +
+        "<ul>" + errors.map(function (e) { return "<li><code>" + escapeHtml(e) + "</code></li>"; }).join("") + "</ul>";
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function runValidationAndApply() {
+    var raw = jsonInput.value.trim();
+    if (!raw) {
+      statusBox.className = "";
+      statusBox.innerHTML = "";
+      return;
+    }
+    var payload;
+    try {
+      payload = JSON.parse(raw);
+    } catch (e) {
+      statusBox.className = "err";
+      statusBox.innerHTML = "✕ JSON çözümlenemedi: <code>" + escapeHtml(e.message) + "</code>";
+      return;
+    }
+    var errors = validateTheme(payload);
+    setStatus(errors);
+    if (errors.length === 0) {
+      applyToDevice(payload);
+    }
+  }
+
+  var debounceTimer = null;
+  jsonInput.addEventListener("input", function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(runValidationAndApply, 220);
+  });
+
+  document.getElementById("applyBtn").addEventListener("click", runValidationAndApply);
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    navigator.clipboard.writeText(jsonInput.value).then(function () {
+      var btn = document.getElementById("copyBtn");
+      var old = btn.textContent;
+      btn.textContent = "Kopyalandı ✓";
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    jsonInput.value = "";
+    presetSelect.value = "";
+    statusBox.className = "";
+    statusBox.innerHTML = "";
+    resetDevice();
+  });
+
+  presetSelect.addEventListener("change", function () {
+    var key = presetSelect.value;
+    if (!key || !PRESETS[key]) return;
+    jsonInput.value = JSON.stringify(PRESETS[key], null, 2);
+    runValidationAndApply();
+  });
+
+  // Başlangıçta Retro Terminal'i yükle — stroke/font-weight örneğini hemen göster.
+  presetSelect.value = "retro-terminal";
+  jsonInput.value = JSON.stringify(PRESETS["retro-terminal"], null, 2);
+  runValidationAndApply();
+})();
+</script>
+</body>
+</html>

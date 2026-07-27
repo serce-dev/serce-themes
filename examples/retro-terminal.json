@@ -22,6 +22,9 @@
     "--radius-lg": "0px",
     "--radius-xl": "0px",
     "--radius-2xl": "0px",
-    "--radius-3xl": "0px"
+    "--radius-3xl": "0px",
+    "--stroke-thin": "2px",
+    "--stroke-thick": "3px",
+    "--font-weight-bold": "800"
   }
 }

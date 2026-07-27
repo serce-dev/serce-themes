@@ -12,13 +12,17 @@ Bu depo, kendi temanızı yapıp göndermek isteyenler için: tema JSON şeması
 
 ## Nasıl çalışır (kısaca)
 
-- Bir tema, yalnızca **renk** ve **köşe yuvarlaklığı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
+- Bir tema, yalnızca **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)** ve **yazı kalınlığı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
 - Şema dışına çıkan her gönderim veritabanı seviyesinde (Postgres trigger) otomatik reddedilir — bu, uygulamanın geri kalanının **hiçbir zaman** etkilenmeyeceğini garanti eder.
 - Bir tema uygulandığında değişen tek şey, tarayıcıda `document.documentElement` üzerine satır-içi yazılan birkaç CSS değişkenidir; hiçbir dosya değişmez. Bu yüzden varsayılana dönüş her zaman anlık ve kayıpsızdır.
 - Yayınlanmadan önce her gönderim ekip tarafından elle incelenir. Onaylanan her tema, **Tema Botu** tarafından otomatik olarak [Serçe Temaları sunucusundaki](https://serçe.com/sunucu/serce-temalari) **#temalar** kanalına bir kart olarak paylaşılır — karttaki **Uygula** butonuna basmak, Ayarlar'a gitmeden temayı anında dener.
 - **Ayarlar → Tema**'da sadece Serçe'nin 6 resmi teması listelenir; diğer onaylı topluluk temaları #temalar kanalından (kart + Uygula butonu ile) alınır.
 
 Tam şema ve doğrulama kuralları için: [THEME_SCHEMA.md](./THEME_SCHEMA.md)
+
+## Canlı önizleme paneli
+
+Temanızı göndermeden önce nasıl göründüğünü görmek ister misiniz? [`preview/index.html`](./preview/index.html) — tek bir HTML dosyası, hiçbir kurulum gerekmez — solda JSON'unuzu düzenlerken sağda Serçe arayüzünün gerçek CSS değişkenleriyle çalışan bir mock önizlemede anında sonucu gösterir. Doğrulama kuralları Serçe'nin veritabanındaki `validate_theme_payload` fonksiyonuyla birebir aynıdır; hiçbir şey herhangi bir sunucuya gönderilmez. Bu depoyu klonlayıp dosyayı doğrudan tarayıcınızda açmanız yeterli (GitHub Pages etkinse barındırılan sürüm için `preview/` yolunu kullanın).
 
 ## Örnek
 
