@@ -1,0 +1,19 @@
+{
+  "name": "Gece Mavisi",
+  "colors": {
+    "--color-bg": "#060a14",
+    "--color-surface": "#0f1830",
+    "--color-surface-2": "#172244",
+    "--color-border": "#253158",
+    "--color-text": "#eef2fb",
+    "--color-muted": "#8a94b8",
+    "--color-accent": "#3b82f6",
+    "--color-accent-glow": "#60a5fa",
+    "--color-secondary": "#06b6d4",
+    "--color-cyber": "#22d3ee",
+    "--color-success": "#10b981",
+    "--color-warning": "#f59e0b",
+    "--color-danger": "#ef4444"
+  },
+  "radius": {}
+}

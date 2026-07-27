@@ -1,0 +1,27 @@
+{
+  "name": "Retro Terminal",
+  "colors": {
+    "--color-bg": "#000000",
+    "--color-surface": "#0a0f0a",
+    "--color-surface-2": "#111a11",
+    "--color-border": "#1f3d1f",
+    "--color-text": "#baffc9",
+    "--color-muted": "#5f9e6f",
+    "--color-accent": "#22c55e",
+    "--color-accent-glow": "#4ade80",
+    "--color-secondary": "#16a34a",
+    "--color-cyber": "#86efac",
+    "--color-success": "#22c55e",
+    "--color-warning": "#eab308",
+    "--color-danger": "#ef4444"
+  },
+  "radius": {
+    "--radius": "0px",
+    "--radius-sm": "0px",
+    "--radius-md": "0px",
+    "--radius-lg": "0px",
+    "--radius-xl": "0px",
+    "--radius-2xl": "0px",
+    "--radius-3xl": "0px"
+  }
+}

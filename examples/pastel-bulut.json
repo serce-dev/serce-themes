@@ -1,0 +1,23 @@
+{
+  "name": "Pastel Bulut",
+  "colors": {
+    "--color-bg": "#171423",
+    "--color-surface": "#211d34",
+    "--color-surface-2": "#2b2545",
+    "--color-border": "#3a3358",
+    "--color-text": "#f5f0ff",
+    "--color-muted": "#a99fc9",
+    "--color-accent": "#c084fc",
+    "--color-accent-glow": "#e0aaff",
+    "--color-secondary": "#f9a8d4",
+    "--color-cyber": "#93c5fd",
+    "--color-success": "#86efac",
+    "--color-warning": "#fde68a",
+    "--color-danger": "#fca5a5"
+  },
+  "radius": {
+    "--radius-lg": "0.75rem",
+    "--radius-xl": "1rem",
+    "--radius-2xl": "1.25rem"
+  }
+}

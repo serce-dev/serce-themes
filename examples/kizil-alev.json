@@ -1,0 +1,19 @@
+{
+  "name": "Kızıl Alev",
+  "colors": {
+    "--color-bg": "#150808",
+    "--color-surface": "#241010",
+    "--color-surface-2": "#331616",
+    "--color-border": "#4a1f1f",
+    "--color-text": "#fbeeee",
+    "--color-muted": "#b88a8a",
+    "--color-accent": "#ef4444",
+    "--color-accent-glow": "#f87171",
+    "--color-secondary": "#f97316",
+    "--color-cyber": "#fbbf24",
+    "--color-success": "#10b981",
+    "--color-warning": "#f59e0b",
+    "--color-danger": "#dc2626"
+  },
+  "radius": {}
+}
