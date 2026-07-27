@@ -8,14 +8,15 @@
 
 [Serçe](https://serçe.com), Türkiye için tasarlanmış bir topluluk platformudur — sunucular, sesli/görüntülü kanallar, roller, oyunlar ve daha fazlası. **Ayarlar → Tema**'dan, topluluk tarafından gönderilip onaylanmış temalardan birini tek tıkla uygulayabilir, istediğiniz an varsayılan Mor Gece temasına geri dönebilirsiniz.
 
-Bu depo, kendi temanızı yapıp göndermek isteyenler için: tema JSON şemasını, doğrulama kurallarını ve 5 gerçek/yayında olan temayı örnek olarak içerir.
+Bu depo, kendi temanızı yapıp göndermek isteyenler için: tema JSON şemasını, doğrulama kurallarını ve 6 gerçek/yayında olan temayı örnek olarak içerir.
 
 ## Nasıl çalışır (kısaca)
 
 - Bir tema, yalnızca **renk** ve **köşe yuvarlaklığı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
 - Şema dışına çıkan her gönderim veritabanı seviyesinde (Postgres trigger) otomatik reddedilir — bu, uygulamanın geri kalanının **hiçbir zaman** etkilenmeyeceğini garanti eder.
 - Bir tema uygulandığında değişen tek şey, tarayıcıda `document.documentElement` üzerine satır-içi yazılan birkaç CSS değişkenidir; hiçbir dosya değişmez. Bu yüzden varsayılana dönüş her zaman anlık ve kayıpsızdır.
-- Yayınlanmadan önce her gönderim ekip tarafından elle incelenir.
+- Yayınlanmadan önce her gönderim ekip tarafından elle incelenir. Onaylanan her tema, **Tema Botu** tarafından otomatik olarak [Serçe Temaları sunucusundaki](https://serçe.com/sunucu/serce-temalari) **#temalar** kanalına bir kart olarak paylaşılır — karttaki **Uygula** butonuna basmak, Ayarlar'a gitmeden temayı anında dener.
+- **Ayarlar → Tema**'da sadece Serçe'nin 6 resmi teması listelenir; diğer onaylı topluluk temaları #temalar kanalından (kart + Uygula butonu ile) alınır.
 
 Tam şema ve doğrulama kuralları için: [THEME_SCHEMA.md](./THEME_SCHEMA.md)
 
@@ -33,7 +34,7 @@ Tam şema ve doğrulama kuralları için: [THEME_SCHEMA.md](./THEME_SCHEMA.md)
 }
 ```
 
-Yayında olan 5 temanın tam JSON'ları için [`examples/`](./examples) klasörüne bakın.
+Yayında olan 6 temanın tam JSON'ları için [`examples/`](./examples) klasörüne bakın.
 
 ## Kendi temanızı gönderin
 

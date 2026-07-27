@@ -67,12 +67,25 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — kullanıcı bir temayı beğenmezse Ayarlar'dan veya bildirim üzerinden tek tıkla anında varsayılana dönebilmeli. Bunu garanti edebilmek için temalar **hiçbir zaman** CSS dosyasını değiştirmez; yalnızca yukarıdaki 20 CSS değişkeninin değerini `document.documentElement` üzerinde satır-içi olarak günceller. Şema dışına çıkan (ör. bilinmeyen bir anahtar, `url()` içeren bir değer, script) her gönderim veritabanı seviyesinde reddedilir.
 
+## Kontrast ve okunabilirlik rehberi
+
+İlk tema turunda, bazı temalar uygulandığında kartların/kenarlıkların üstüne "beyaz bir film çekilmiş gibi" ve ikincil metinlerin soluk göründüğü bir sorun yaşandı. Kök sebep düzeltildi (kart/kenarlık/ikincil-metin artık gerçekten sizin `--color-surface` / `--color-border` / `--color-muted` renklerinizden türüyor), ama bunun iyi görünmesi büyük ölçüde **sizin seçtiğiniz renklerin birbirinden yeterince ayrışmasına** bağlı. Tema gönderirken:
+
+- **`--color-bg`, `--color-surface` ve `--color-surface-2` birbirinden gözle görülür şekilde farklı olsun** (aynı tonun 3 varyasyonu yeterli — ama hepsi neredeyse aynı renkse kartlar arka planla birleşir).
+- **`--color-border`, arka plandan belirgin şekilde ayrışsın** — çok yakın tonlar kenarlıkları görünmez kılar.
+- **`--color-text` / `--color-muted`, `--color-bg`'ye karşı yeterli kontrastta olsun.** Koyu bir arka plan seçtiyseniz açık metin, açık bir arka plan seçtiyseniz koyu metin kullanın — WCAG AA hedefi: normal metin için en az 4.5:1 kontrast oranı.
+- **`--color-muted`, `--color-text`'ten biraz daha soluk ama yine de okunabilir olmalı** — ikisi neredeyse aynıysa hiyerarşi kaybolur; aradaki fark çok büyükse ikincil metin okunaksız olur.
+- Açık (light) temalarda özellikle dikkatli olun: `--color-text`/`--color-border`/`--color-muted` mutlaka koyu tonlar olmalı — bunlar açık kalırsa (koyu tema alışkanlığıyla) metin ve kenarlıklar arka planla neredeyse aynı renk olur.
+
+[`examples/`](./examples)'daki 6 tema, hem koyu hem açık paletlerde bu dengeyi nasıl kurduğumuzu gösteriyor — özellikle [`vintage-krem.json`](./examples/vintage-krem.json) açık bir temanın nasıl kurulacağına iyi bir referans.
+
 ## Örnekler
 
-[`examples/`](./examples) klasöründe, Serçe'nin resmi tema galerisinde yayında olan 5 gerçek tema, bu şemaya birebir uygun örnekler olarak bulunuyor:
+[`examples/`](./examples) klasöründe, Serçe'nin resmi tema galerisinde yayında olan 6 gerçek tema, bu şemaya birebir uygun örnekler olarak bulunuyor:
 
 - [`gece-mavisi.json`](./examples/gece-mavisi.json)
 - [`kizil-alev.json`](./examples/kizil-alev.json)
 - [`orman-yesili.json`](./examples/orman-yesili.json)
 - [`retro-terminal.json`](./examples/retro-terminal.json) — radius alanının nasıl kullanıldığına dair örnek (tamamen köşeli görünüm)
 - [`pastel-bulut.json`](./examples/pastel-bulut.json) — radius alanının kısmi kullanımına örnek
+- [`vintage-krem.json`](./examples/vintage-krem.json) — açık (light) bir temanın nasıl kurulacağına örnek, büyütülmüş radius ile dokulu/retro görünüm
