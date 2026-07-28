@@ -26,6 +26,13 @@ Tema şeması 4 yeni alanla genişledi — artık sadece renk/köşe/kenarlık d
 
 Hepsi **tamamen opsiyonel** ve additive-only: tanımlamazsanız hiçbir şey değişmez, standart Mor Gece tasarımı milim etkilenmez. Her birinin tam kural/regex açıklaması için [THEME_SCHEMA.md](./THEME_SCHEMA.md)'ye bakın; aşağıda hepsini birlikte kullanan tam bir örnek var.
 
+## 🆕 Yeni: kenarlık asimetrisi (bevel) + kod yazmadan tema oluşturma
+
+İki yeni geliştirme daha eklendi:
+
+- **Kenarlık asimetrisi (`--stroke-bevel-light` / `--stroke-bevel-dark`)** — kenarlığın üst+sol tarafı ile alt+sağ tarafına farklı kalınlık verilebiliyor. Bu, Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton hissi yaratıyor. Kasıtlı olarak sadece **kalınlık** — renk hâlâ tek bir `--color-border`'dan geliyor, ayrı bir bevel rengi eklemedik (bkz. [THEME_SCHEMA.md](./THEME_SCHEMA.md#kenarlık-asimetrisi-bevel) için gerekçe). Örnek: [`examples/kabartma-buton.json`](./examples/kabartma-buton.json).
+- **"Kolay Mod" — kod yazmadan tema oluşturma.** Artık JSON hiç bilmeseniz de olur: Serçe uygulamasında **#tema-onay** kanalındaki **Tema Gönder** butonuna bastığınızda açılan pencere varsayılan olarak "Kolay Mod"da açılıyor — renk seçiciler, kaydırıcılar ve checkbox'larla temanızı görsel olarak kurup canlı bir mini önizlemede anında görebiliyorsunuz. Deneyimli kullanıcılar için ham JSON yapıştırma seçeneği ("JSON" sekmesi) hâlâ duruyor; ikisi de aynı doğrulama kurallarından geçip aynı şekilde ekibe gönderiliyor. Bu depo ve şema, iki yol için de aynı kalıyor — Kolay Mod sadece aynı JSON'u üretmenin görsel bir yolu.
+
 ## Nasıl çalışır (kısaca)
 
 - Bir tema, yalnızca **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)**, **yazı kalınlığı**, **harf aralığı**, **bulanıklık**, **parıltı rengi** ve **geçiş hızı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.

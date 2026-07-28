@@ -18,7 +18,7 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 - `name` — string, tema adı (sunucudaki #tema-onay kanalına gönderirken kullanılır, veritabanı alanı ayrı tutulur).
 - `colors` — **zorunlu**, aşağıdaki 13 anahtardan istediğiniz kadarını içerebilen obje.
-- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı olmak üzere **26 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
+- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı olmak üzere **28 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
 
 Şemada olmayan bir tema, otomatik yayınlanmaz; **her gönderim yayınlanmadan önce ekip tarafından elle incelenir** (bkz. [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
@@ -75,6 +75,25 @@ Bu obje üç grup anahtar kabul eder; hepsi opsiyoneldir ve birbirinden bağıms
 **Değer formatı:** köşe yuvarlaklığıyla aynı — sayı + `px`, `rem` veya `em`. Örnek: `"2px"`, `"3px"`. Varsayılan `--stroke-thin` uygulamada `1px`'e karşılık gelir; `--stroke-thick` `2px`'e. Daha "dolgun/pofuduk" butonlar için bu iki değeri büyütmek yeterlidir — köşe yuvarlaklığına dokunmanıza gerek yok.
 
 **İkisi birlikte için ortak regex:**
+
+```
+^[0-9.]+(px|rem|em)$
+```
+
+### Kenarlık asimetrisi (bevel)
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--stroke-bevel-light` | Kenarlığın üst + sol tarafı |
+| `--stroke-bevel-dark` | Kenarlığın alt + sağ tarafı |
+
+İkisi birden tanımlandığında, uygulamadaki standart (`border`, `border-t/-b/-l/-r`) kenarlıklar artık tek bir düz kalınlık yerine **üstte/solda ince, altta/sağda kalın** (veya tam tersi — hangi değeri hangi anahtara verdiğinize bağlı) asimetrik bir kalınlık alır. Bu, Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton hissi verir — ör. `--stroke-bevel-light: "1px"` + `--stroke-bevel-dark: "4px"` ile her kutu hafif kabartılmış görünür.
+
+**Kasıtlı olarak sadece kalınlık — renk değil.** Kenarlık rengi hâlâ tek bir `--color-border`'dan geliyor; ayrı bir "bevel rengi" eklemek istemedik çünkü bu, uygulamanın bazı yerlerinde zaten var olan yarı-saydam beyaz kenarlık (`border-white/10` gibi) düzeltmeleriyle çakışma riski taşırdı. Sonuç: sade ama yine de belirgin bir 3B doku.
+
+**İkisi de opsiyonel ve birbirinden bağımsız değil** — sadece biri tanımlanırsa (ör. sadece `--stroke-bevel-dark`), o taraf standart `--stroke-thin`/`--stroke-thick` yerine bu değeri kullanır, diğer taraf etkilenmez. Hiçbiri tanımlanmazsa (varsayılan), davranış tamamen eskisi gibi kalır — dört kenar da `--stroke-thin`/`--stroke-thick`'ten aynı kalınlığı alır.
+
+**Değer formatı:** stroke ile aynı — sayı + `px`, `rem` veya `em`.
 
 ```
 ^[0-9.]+(px|rem|em)$
@@ -184,9 +203,10 @@ Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — 
 - [`cizgi-roman.json`](./examples/cizgi-roman.json) — sıkı/küçük radius + parlak beyaz "mürekkep" kenarlık ile grafik-roman görünümü örneği
 - [`luna-mavi.json`](./examples/luna-mavi.json) — açık (light) bir temanın nasıl kurulacağına örnek; tüm radius anahtarları `999px`'e ayarlanarak her buton/kart tamamen "hap" (pill) şekline getiriliyor — herhangi bir öğeyi kapsül biçimine sokmanın en basit yolu bu
 
-Bu 6 resmi temanın dışında, **sadece yeni eklenen 4 alanı (tracking/blur/glow/transition-speed) göstermek için** bağımsız bir örnek dosya da eklendi (uygulamada yayında değil, yalnızca referans amaçlı):
+Bu 6 resmi temanın dışında, **sadece belirli yeni alanları göstermek için** iki bağımsız örnek dosya da eklendi (uygulamada yayında değil, yalnızca referans amaçlı):
 
 - [`nebula-glow.json`](./examples/nebula-glow.json) — turuncu/mor neon "glow" gölgeler, sıkı tracking'li iri başlıklar, güçlü buzlu-cam bulanıklığı ve standarttan %70 daha yavaş/"sakin" geçiş hızı
+- [`kabartma-buton.json`](./examples/kabartma-buton.json) — `--stroke-bevel-light`/`--stroke-bevel-dark` ile Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton kenarlığı örneği
 
 ## `radius` değerlerinin sınırı yok — aşırı büyük değerler "hap" şekli üretir
 

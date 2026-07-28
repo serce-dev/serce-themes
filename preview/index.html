@@ -347,7 +347,15 @@
     flex: 1;
     padding: 10px 12px;
     border-radius: var(--radius-lg, .5rem);
-    border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    border-style: solid;
+    border-color: var(--color-border, #283355);
+    /* --stroke-bevel-light/-dark tanımlıysa üst+sol ince, alt+sağ kalın —
+       Windows95/Kahoot tarzı "kabartma buton" hissi. Tanımlı değilse dördü de
+       --stroke-thin'e düşer (uygulamadaki gerçek CSS override'ıyla birebir aynı mantık). */
+    border-top-width: var(--stroke-bevel-light, var(--stroke-thin, 1px));
+    border-left-width: var(--stroke-bevel-light, var(--stroke-thin, 1px));
+    border-bottom-width: var(--stroke-bevel-dark, var(--stroke-thin, 1px));
+    border-right-width: var(--stroke-bevel-dark, var(--stroke-thin, 1px));
     background: var(--color-surface, #121a30);
   }
   .stat-card .label { font-size: 10px; color: var(--color-muted, #8b93b4); font-weight: var(--font-weight-semibold, 600); }
@@ -414,6 +422,7 @@
           <option value="cizgi-roman">Çizgi Roman (resmi) — ince stroke + parlak kenarlık örneği</option>
           <option value="luna-mavi">Luna Mavi (resmi) — 999px "hap" radius örneği</option>
           <option value="nebula-glow">Nebula Glow (örnek) — parıltı + harf aralığı + bulanıklık + geçiş hızı örneği</option>
+          <option value="kabartma-buton">Kabartma Buton (örnek) — kenarlık asimetrisi (bevel) örneği</option>
           <option value="bos-sablon">Boş şablon</option>
         </select>
 
@@ -613,6 +622,22 @@
         "--transition-speed": "1.7"
       }
     },
+    "kabartma-buton": {
+      name: "Kabartma Buton",
+      colors: {
+        "--color-bg": "#1a0f2e", "--color-surface": "#241640", "--color-surface-2": "#2f1d52",
+        "--color-border": "#4a2f80", "--color-text": "#f5f0ff", "--color-muted": "#b4a1d9",
+        "--color-accent": "#7c5cff", "--color-accent-glow": "#a586ff", "--color-secondary": "#f05bb0",
+        "--color-cyber": "#46cdff", "--color-success": "#22c55e", "--color-warning": "#f59e0b",
+        "--color-danger": "#ef4444"
+      },
+      radius: {
+        "--radius": "0.75rem", "--radius-lg": "1rem",
+        "--stroke-thin": "1px", "--stroke-thick": "2px",
+        "--stroke-bevel-light": "1px", "--stroke-bevel-dark": "4px",
+        "--font-weight-bold": "800"
+      }
+    },
     "bos-sablon": {
       name: "Yeni Temam",
       colors: {
@@ -634,7 +659,7 @@
   ];
   var ALLOWED_LENGTH_KEYS = [
     "--radius", "--radius-sm", "--radius-md", "--radius-lg", "--radius-xl", "--radius-2xl", "--radius-3xl",
-    "--stroke-thin", "--stroke-thick",
+    "--stroke-thin", "--stroke-thick", "--stroke-bevel-light", "--stroke-bevel-dark",
     "--blur-sm", "--blur-md", "--blur-xl", "--blur-2xl", "--blur-3xl"
   ];
   var ALLOWED_WEIGHT_KEYS = [
