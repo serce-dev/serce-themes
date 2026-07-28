@@ -1,8 +1,11 @@
 # Serçe Temaları
 
-<p align="center">
-  <img src="docs/banner.png" alt="Serçe Temaları — topluluk tema şeması ve örnekleri" width="100%" />
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/oyun-makinesi.png" alt="Serçe — Oyun Makinesi teması (dolgun/pofuduk stroke örneği)" width="100%" /><p align="center"><sub><b>Oyun Makinesi</b> — dolgun stroke + büyük radius</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/luna-mavi.png" alt="Serçe — Luna Mavi teması (999px hap radius örneği)" width="100%" /><p align="center"><sub><b>Luna Mavi</b> — 999px "hap" radius</sub></p></td>
+  </tr>
+</table>
 
 **Serçe'nin topluluk tema sisteminin resmi şema, dokümantasyon ve örnek deposu.**
 

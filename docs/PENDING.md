@@ -1,6 +1,7 @@
 Bu klasöre eklenecek dosyalar:
 
-- `banner.png` — README'nin en üstünde görünen repo banner'ı
-- `social-preview.png` — GitHub repo ayarlarındaki "Social preview" görseli
+- `social-preview.png` — GitHub repo ayarlarındaki "Social preview" görseli (1280×640, GitHub'ın kendi ayarlar sayfasından yüklenir, repo içine commit edilmez)
 
-İkisi de henüz üretilmedi. Eklendiklerinde bu dosya silinebilir.
+Henüz üretilmedi.
+
+Not: README'nin en üstündeki görsel artık gerçek bir tasarım banner'ı DEĞİL — `docs/screenshots/` klasöründeki, uygulamanın kendisinden alınmış gerçek ekran görüntüleri (Oyun Makinesi + Luna Mavi temaları, landing sayfası). Ayrı bir tasarım banner'ı istenirse buraya eklenebilir, ama şu an zorunlu değil.
