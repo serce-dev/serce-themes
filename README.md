@@ -13,9 +13,22 @@
 
 Bu depo, kendi temanızı yapıp göndermek isteyenler için: tema JSON şemasını, doğrulama kurallarını ve 6 gerçek/yayında olan temayı örnek olarak içerir.
 
+## 🆕 Yeni: parıltı, bulanıklık, harf aralığı ve geçiş hızı
+
+Tema şeması 4 yeni alanla genişledi — artık sadece renk/köşe/kenarlık değil, aşağıdakiler de bir temanın parçası:
+
+| Yeni yetenek | Ne değişiyor |
+|---|---|
+| **Parıltı (`--glow-color`)** | Uygulamadaki TÜM kart/buton/dropdown gölgelerinin rengi — nötr siyah yerine kendi marka renginizin yarı saydam bir tonu, her yüzeyin altında hafif bir "ışıma" bırakır. |
+| **Harf aralığı (`--tracking-*`)** | Başlıkların/rozetlerin harfleri arası boşluk — negatif değer daha sıkı/teknolojik, pozitif değer daha ferah/lüks bir his verir. |
+| **Bulanıklık (`--blur-*`)** | Modal ve sheet arkalarındaki "buzlu cam" efektinin yoğunluğu. |
+| **Geçiş hızı (`--transition-speed`)** | Tüm hover/açılış/kapanış animasyonlarının hızını tek bir çarpanla ölçekler (`0.5` = %50 daha hızlı, `2` = iki kat daha yavaş) — göreli hız farkları korunarak. |
+
+Hepsi **tamamen opsiyonel** ve additive-only: tanımlamazsanız hiçbir şey değişmez, standart Mor Gece tasarımı milim etkilenmez. Her birinin tam kural/regex açıklaması için [THEME_SCHEMA.md](./THEME_SCHEMA.md)'ye bakın; aşağıda hepsini birlikte kullanan tam bir örnek var.
+
 ## Nasıl çalışır (kısaca)
 
-- Bir tema, yalnızca **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)** ve **yazı kalınlığı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
+- Bir tema, yalnızca **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)**, **yazı kalınlığı**, **harf aralığı**, **bulanıklık**, **parıltı rengi** ve **geçiş hızı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
 - Şema dışına çıkan her gönderim veritabanı seviyesinde (Postgres trigger) otomatik reddedilir — bu, uygulamanın geri kalanının **hiçbir zaman** etkilenmeyeceğini garanti eder.
 - Bir tema uygulandığında değişen tek şey, tarayıcıda `document.documentElement` üzerine satır-içi yazılan birkaç CSS değişkenidir; hiçbir dosya değişmez. Bu yüzden varsayılana dönüş her zaman anlık ve kayıpsızdır.
 - Yayınlanmadan önce her gönderim ekip tarafından elle incelenir. Onaylanan her tema, **Tema Botu** tarafından otomatik olarak [Serçe Temaları sunucusundaki](https://serçe.com/sunucu/serce-temalari) **#temalar** kanalına bir kart olarak paylaşılır — karttaki **Uygula** butonuna basmak, Ayarlar'a gitmeden temayı anında dener.
@@ -27,7 +40,7 @@ Tam şema ve doğrulama kuralları için: [THEME_SCHEMA.md](./THEME_SCHEMA.md)
 
 Temanızı göndermeden önce nasıl göründüğünü görmek ister misiniz? [`preview/index.html`](./preview/index.html) — tek bir HTML dosyası, hiçbir kurulum gerekmez — solda JSON'unuzu düzenlerken sağda Serçe arayüzünün gerçek CSS değişkenleriyle çalışan bir mock önizlemede anında sonucu gösterir. Doğrulama kuralları Serçe'nin veritabanındaki `validate_theme_payload` fonksiyonuyla birebir aynıdır; hiçbir şey herhangi bir sunucuya gönderilmez. Bu depoyu klonlayıp dosyayı doğrudan tarayıcınızda açmanız yeterli (GitHub Pages etkinse barındırılan sürüm için `preview/` yolunu kullanın).
 
-## Örnek
+## Kısa örnek
 
 ```json
 {
@@ -40,6 +53,59 @@ Temanızı göndermeden önce nasıl göründüğünü görmek ister misiniz? [`
   "radius": {}
 }
 ```
+
+## Tüm yeni alanları kullanan tam örnek
+
+Aşağıdaki JSON, hem eski (renk/köşe/kenarlık/yazı kalınlığı) hem yeni (harf aralığı/bulanıklık/parıltı/geçiş hızı) alanların **hepsini** bir arada gösterir — kopyalayıp [canlı önizleme panelinde](./preview/index.html) doğrudan deneyebilirsiniz. Aynı JSON, çalışan bir örnek olarak [`examples/nebula-glow.json`](./examples/nebula-glow.json) dosyasında da duruyor.
+
+```json
+{
+  "name": "Nebula Glow",
+  "colors": {
+    "--color-bg": "#0a0518",
+    "--color-surface": "#150c2e",
+    "--color-surface-2": "#1f1240",
+    "--color-border": "#6d3fd1",
+    "--color-text": "#f3ecff",
+    "--color-muted": "#a996d1",
+    "--color-accent": "#ff7a1a",
+    "--color-accent-glow": "#ffb066",
+    "--color-secondary": "#c026d3",
+    "--color-cyber": "#8b5cf6",
+    "--color-success": "#22c55e",
+    "--color-warning": "#f59e0b",
+    "--color-danger": "#ef4444"
+  },
+  "radius": {
+    "--radius": "1rem",
+    "--radius-lg": "1.25rem",
+    "--radius-2xl": "1.75rem",
+    "--stroke-thin": "1.5px",
+    "--stroke-thick": "3px",
+    "--font-weight-bold": "800",
+    "--tracking-tight": "-.04em",
+    "--tracking-widest": ".18em",
+    "--blur-md": "22px",
+    "--blur-xl": "34px",
+    "--glow-color": "#ff7a1acc",
+    "--transition-speed": "1.7"
+  }
+}
+```
+
+**Hangi değer neyi değiştiriyor:**
+
+| Alan | Değer | Etkisi |
+|---|---|---|
+| `colors.*` | (13 renk) | Zemin/yüzey/kenarlık/metin/vurgu renkleri — bu temada koyu uzay zemini + turuncu/mor neon vurgu paleti. |
+| `--radius`, `--radius-lg`, `--radius-2xl` | `1rem` / `1.25rem` / `1.75rem` | Kart/buton/modal köşe yuvarlaklığı — orta-yumuşak, aşırı köşeli veya aşırı yuvarlak değil. |
+| `--stroke-thin`, `--stroke-thick` | `1.5px` / `3px` | Standart ve kalın (`border-2`) kenarlık çizgi kalınlığı — standarttan biraz daha belirgin. |
+| `--font-weight-bold` | `800` | `font-bold` kullanan tüm metinler (başlıklar, butonlar) standarttan daha kalın görünür. |
+| `--tracking-tight` | `-.04em` | Sıkı harf aralıklı başlıklar — daha "teknolojik/keskin" bir his. |
+| `--tracking-widest` | `.18em` | Geniş harf aralıklı rozet/etiket metinleri — daha "gösterişli/lüks" bir his. |
+| `--blur-md`, `--blur-xl` | `22px` / `34px` | Modal ve sheet arkalarındaki buzlu-cam bulanıklığı standarttan belirgin şekilde daha yoğun. |
+| `--glow-color` | `#ff7a1acc` (turuncu, ~%80 opak) | Uygulamadaki TÜM standart gölgeler (kart, buton, dropdown) nötr siyah yerine turuncu bir "parıltı" alır. |
+| `--transition-speed` | `1.7` | Tüm hover/açılış/kapanış geçişleri standarttan %70 daha yavaş — daha "sakin/dramatik" bir tempo. |
 
 Yayında olan 6 temanın tam JSON'ları için [`examples/`](./examples) klasörüne bakın.
 

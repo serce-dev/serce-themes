@@ -1,6 +1,8 @@
 # Tema Şeması
 
-Bir Serçe teması, sadece **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)** ve **yazı kalınlığı (font-weight)** değerlerinden oluşan düz bir JSON dosyasıdır. Başka hiçbir alan, script, CSS veya kod kabul edilmez — bu, üçüncü taraf temaların uygulamanın geri kalanını hiçbir şekilde etkileyemeyeceğini garanti eder.
+Bir Serçe teması, sadece **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)**, **yazı kalınlığı (font-weight)**, **harf aralığı (tracking)**, **bulanıklık (blur)**, **parıltı rengi (glow)** ve **geçiş hızı (transition speed)** değerlerinden oluşan düz bir JSON dosyasıdır. Başka hiçbir alan, script, CSS veya kod kabul edilmez — bu, üçüncü taraf temaların uygulamanın geri kalanını hiçbir şekilde etkileyemeyeceğini garanti eder.
+
+> **Yeni (bu sürüm):** harf aralığı, bulanıklık, parıltı rengi ve geçiş hızı token'ları eklendi — artık sadece renk/köşe/kenarlık değil, **butonların etrafında parlayan bir "glow"**, **başlıkların ne kadar sıkı/ferah durduğu**, **cam-efekti panellerin bulanıklık miktarı** ve **tüm uygulamanın geçiş animasyonlarının hızı** da temaya bağlı. Tüm alanları kullanan tam bir örnek için ana [README.md](./README.md#tüm-yeni-alanları-kullanan-tam-örnek) dosyasına bakın.
 
 Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `validate_theme_payload`) hem de üzerinde tanımlıdır — yani doğrudan veritabanına yazılsa bile bu kurallar atlanamaz.
 
@@ -16,7 +18,7 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 - `name` — string, tema adı (sunucudaki #tema-onay kanalına gönderirken kullanılır, veritabanı alanı ayrı tutulur).
 - `colors` — **zorunlu**, aşağıdaki 13 anahtardan istediğiniz kadarını içerebilen obje.
-- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + yazı kalınlığı olmak üzere 15 anahtardan istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
+- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı olmak üzere **26 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
 
 Şemada olmayan bir tema, otomatik yayınlanmaz; **her gönderim yayınlanmadan önce ekip tarafından elle incelenir** (bkz. [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
@@ -95,6 +97,66 @@ Bu obje üç grup anahtar kabul eder; hepsi opsiyoneldir ve birbirinden bağıms
 ^[1-9]00$
 ```
 
+### Harf aralığı (tracking / letter-spacing)
+
+| Anahtar | Karşılık geldiği Tailwind sınıfı |
+|---|---|
+| `--tracking-tight` | `tracking-tight` (başlıklar, sıkı/kompakt his) |
+| `--tracking-wide` | `tracking-wide` |
+| `--tracking-wider` | `tracking-wider` |
+| `--tracking-widest` | `tracking-widest` (rozet/etiket gibi büyük harfli kısa metinler) |
+
+**Değer formatı:** köşe yuvarlaklığıyla aynı birimler ama **negatif değerler de kabul edilir** (harfleri sıkıştırmak için). Örnek: `"-.03em"` (daha sıkı/teknolojik), `".08em"` (daha ferah/lüks).
+
+```
+^-?[0-9.]+(px|rem|em)$
+```
+
+### Bulanıklık (blur)
+
+| Anahtar | Karşılık geldiği Tailwind sınıfı |
+|---|---|
+| `--blur-sm` | `blur-sm` / `backdrop-blur-sm` |
+| `--blur-md` | `blur-md` / `backdrop-blur-md` |
+| `--blur-xl` | `blur-xl` / `backdrop-blur-xl` |
+| `--blur-2xl` | `blur-2xl` / `backdrop-blur-2xl` |
+| `--blur-3xl` | `blur-3xl` / `backdrop-blur-3xl` |
+
+Uygulamadaki modal/sheet arka planlarının "buzlu cam" (frosted glass) bulanıklık miktarını kontrol eder. **Değer formatı:** köşe yuvarlaklığıyla aynı — sayı + `px`/`rem`/`em`, negatif olamaz.
+
+```
+^[0-9.]+(px|rem|em)$
+```
+
+### Parıltı rengi (glow)
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--glow-color` | Uygulamadaki TÜM standart gölgelerin (kart, buton, dropdown, modal — `shadow-sm`'den `shadow-2xl`'e kadar) rengi |
+
+Varsayılanda gölgeler nötr siyahtır (`#0000001a` gibi düşük opaklıklı siyah). Bu anahtarı ayarlamak, mevcut hiçbir bileşene dokunmadan **tüm o gölgeleri seçtiğiniz renkte bir "parıltı"ya** çevirir — ör. marka renginizin yarı saydam bir tonu, kartların ve butonların altında hafif renkli bir ışıma bırakır.
+
+**Değer formatı:** 6 veya 8 haneli hex (8 hanelisi alfa/saydamlık taşır — parıltı için genelde istenen budur) ya da `rgba(...)`. Saydamlık eklemeden düz `#rrggbb` de geçerlidir ama genelde çok baskın durur; `cc` (~%80), `99` (~%60) gibi alfa son eki önerilir.
+
+```
+^#[0-9a-f]{6}([0-9a-f]{2})?$
+^rgba?\(
+```
+
+### Geçiş hızı (transition speed)
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--transition-speed` | Uygulamadaki TÜM `duration-150/200/300/500/700` geçişlerine uygulanan çarpan |
+
+Birim taşımayan, düz bir **çarpan** sayısıdır — mutlak bir süre değil. `1` = standart hız (dokunmamışsınız gibi), `0.5` = %50 daha hızlı/"keskin" bir his, `2` = iki kat daha yavaş/"sakin, lüks" bir his. Uygulamadaki TÜM geçişler (hover, açılış/kapanış, sheet kayması vb.) aynı çarpanla orantılı ölçeklenir — yani hızlı bir hover efekti ile yavaş bir panel açılışı arasındaki göreli fark korunur, sadece genel "tempo" değişir.
+
+**Değer formatı:** `0.2` ile `4` arasında (dahil), noktalı ondalık sayı. Bu aralığın dışı (donmuş gibi görünen anlık geçişler veya can sıkıcı derecede yavaş geçişler) veritabanı seviyesinde reddedilir.
+
+```
+^[0-9]+(\.[0-9]+)?$   (ayrıca: 0.2 ≤ değer ≤ 4)
+```
+
 ## Neden bu kadar kısıtlı?
 
 Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — kullanıcı bir temayı beğenmezse Ayarlar'dan veya bildirim üzerinden tek tıkla anında varsayılana dönebilmeli. Bunu garanti edebilmek için temalar **hiçbir zaman** CSS dosyasını değiştirmez; yalnızca yukarıdaki CSS değişkenlerinin değerini `document.documentElement` üzerinde satır-içi olarak günceller. Şema dışına çıkan (ör. bilinmeyen bir anahtar, `url()` içeren bir değer, script) her gönderim veritabanı seviyesinde reddedilir.
@@ -121,6 +183,10 @@ Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — 
 - [`retro-terminal.json`](./examples/retro-terminal.json) — tamamen köşeli görünüm (`--radius*: 0px`) + kalın kenarlık (`--stroke-thin`/`--stroke-thick`) + kalın metin (`--font-weight-bold: 800`) örneği
 - [`cizgi-roman.json`](./examples/cizgi-roman.json) — sıkı/küçük radius + parlak beyaz "mürekkep" kenarlık ile grafik-roman görünümü örneği
 - [`luna-mavi.json`](./examples/luna-mavi.json) — açık (light) bir temanın nasıl kurulacağına örnek; tüm radius anahtarları `999px`'e ayarlanarak her buton/kart tamamen "hap" (pill) şekline getiriliyor — herhangi bir öğeyi kapsül biçimine sokmanın en basit yolu bu
+
+Bu 6 resmi temanın dışında, **sadece yeni eklenen 4 alanı (tracking/blur/glow/transition-speed) göstermek için** bağımsız bir örnek dosya da eklendi (uygulamada yayında değil, yalnızca referans amaçlı):
+
+- [`nebula-glow.json`](./examples/nebula-glow.json) — turuncu/mor neon "glow" gölgeler, sıkı tracking'li iri başlıklar, güçlü buzlu-cam bulanıklığı ve standarttan %70 daha yavaş/"sakin" geçiş hızı
 
 ## `radius` değerlerinin sınırı yok — aşırı büyük değerler "hap" şekli üretir
 

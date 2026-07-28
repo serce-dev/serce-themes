@@ -1,0 +1,32 @@
+{
+  "name": "Nebula Glow",
+  "colors": {
+    "--color-bg": "#0a0518",
+    "--color-surface": "#150c2e",
+    "--color-surface-2": "#1f1240",
+    "--color-border": "#6d3fd1",
+    "--color-text": "#f3ecff",
+    "--color-muted": "#a996d1",
+    "--color-accent": "#ff7a1a",
+    "--color-accent-glow": "#ffb066",
+    "--color-secondary": "#c026d3",
+    "--color-cyber": "#8b5cf6",
+    "--color-success": "#22c55e",
+    "--color-warning": "#f59e0b",
+    "--color-danger": "#ef4444"
+  },
+  "radius": {
+    "--radius": "1rem",
+    "--radius-lg": "1.25rem",
+    "--radius-2xl": "1.75rem",
+    "--stroke-thin": "1.5px",
+    "--stroke-thick": "3px",
+    "--font-weight-bold": "800",
+    "--tracking-tight": "-.04em",
+    "--tracking-widest": ".18em",
+    "--blur-md": "22px",
+    "--blur-xl": "34px",
+    "--glow-color": "#ff7a1acc",
+    "--transition-speed": "1.7"
+  }
+}

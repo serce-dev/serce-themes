@@ -176,18 +176,37 @@
 
   /* ————— Mock arayüz (sağ panel) ————— */
   .device {
+    position: relative;
     background: var(--color-bg, #070b16);
     border: 1px solid var(--color-border, #283355);
     border-radius: 18px;
     overflow: hidden;
-    transition: background-color .15s ease, border-color .15s ease;
+    transition:
+      background-color calc(150ms * var(--transition-speed, 1)) ease,
+      border-color calc(150ms * var(--transition-speed, 1)) ease;
+  }
+  /* --blur-* demo: renkli bir "gökkuşağı" şeridi, üst çubuğun ARKASINDA durur —
+     üst çubuk yarı saydam + backdrop-blur olduğu için --blur-* değiştikçe
+     bu şeridin ne kadar net/bulanık göründüğü değişir. */
+  .device-glow-bg {
+    position: absolute;
+    top: -30px; left: -20px; right: -20px; height: 130px;
+    background: linear-gradient(120deg, var(--color-accent, #7c5cff), var(--color-secondary, #f05bb0), var(--color-cyber, #46cdff));
+    opacity: .6;
+    z-index: 0;
   }
   .device-topbar {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
     border-bottom: var(--stroke-thin, 1px) solid var(--color-border, #283355);
+    background: color-mix(in srgb, var(--color-surface, #121a30) 45%, transparent);
+    backdrop-filter: blur(var(--blur-md, 12px));
+    -webkit-backdrop-filter: blur(var(--blur-md, 12px));
+    transition: backdrop-filter calc(150ms * var(--transition-speed, 1)) ease;
   }
   .device-brand {
     display: flex;
@@ -195,7 +214,7 @@
     gap: 8px;
     font-weight: var(--font-weight-black, 900);
     font-size: 14px;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--tracking-tight, 0.02em);
     color: var(--color-text, #eef1fb);
   }
   .device-brand .dot {
@@ -247,7 +266,7 @@
   .eyebrow {
     font-size: 10px;
     font-weight: var(--font-weight-bold, 700);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-widest, 0.08em);
     text-transform: uppercase;
     color: var(--color-muted, #8b93b4);
   }
@@ -261,6 +280,9 @@
     border-radius: var(--radius-2xl, 1rem);
     border: var(--stroke-thin, 1px) solid var(--color-border, #283355);
     background: var(--color-surface, #121a30);
+    /* --glow-color demo: tanımlıysa kart altında renkli bir parıltı belirir. */
+    box-shadow: 0 10px 26px -14px var(--glow-color, transparent);
+    transition: box-shadow calc(150ms * var(--transition-speed, 1)) ease;
   }
   .server-card .left { display: flex; align-items: center; gap: 10px; }
   .server-avatar {
@@ -303,7 +325,9 @@
   .mock-btn.primary {
     background: var(--color-accent, #7c5cff);
     color: white;
-    box-shadow: 0 8px 20px -10px var(--color-accent, #7c5cff);
+    /* --glow-color tanımlıysa markanın kendi renk parıltısı yerine onu kullanır. */
+    box-shadow: 0 8px 20px -10px var(--glow-color, var(--color-accent, #7c5cff));
+    transition: box-shadow calc(150ms * var(--transition-speed, 1)) ease;
   }
   .mock-btn.secondary {
     background: var(--color-surface-2, #1c2745);
@@ -389,6 +413,7 @@
           <option value="retro-terminal">Retro Terminal (resmi) — stroke + font-weight örneği</option>
           <option value="cizgi-roman">Çizgi Roman (resmi) — ince stroke + parlak kenarlık örneği</option>
           <option value="luna-mavi">Luna Mavi (resmi) — 999px "hap" radius örneği</option>
+          <option value="nebula-glow">Nebula Glow (örnek) — parıltı + harf aralığı + bulanıklık + geçiş hızı örneği</option>
           <option value="bos-sablon">Boş şablon</option>
         </select>
 
@@ -418,6 +443,7 @@
     <div class="panel" style="position: sticky; top: 20px;">
       <h2>Canlı önizleme</h2>
       <div class="device" id="device">
+        <div class="device-glow-bg"></div>
         <div class="device-topbar">
           <div class="device-brand"><span class="dot"></span> SERÇE</div>
           <div class="bell">🔔</div>
@@ -568,6 +594,25 @@
         "--font-weight-bold": "700", "--font-weight-semibold": "600"
       }
     },
+    "nebula-glow": {
+      name: "Nebula Glow",
+      colors: {
+        "--color-bg": "#0a0518", "--color-surface": "#150c2e", "--color-surface-2": "#1f1240",
+        "--color-border": "#6d3fd1", "--color-text": "#f3ecff", "--color-muted": "#a996d1",
+        "--color-accent": "#ff7a1a", "--color-accent-glow": "#ffb066", "--color-secondary": "#c026d3",
+        "--color-cyber": "#8b5cf6", "--color-success": "#22c55e", "--color-warning": "#f59e0b",
+        "--color-danger": "#ef4444"
+      },
+      radius: {
+        "--radius": "1rem", "--radius-lg": "1.25rem", "--radius-2xl": "1.75rem",
+        "--stroke-thin": "1.5px", "--stroke-thick": "3px",
+        "--font-weight-bold": "800",
+        "--tracking-tight": "-.04em", "--tracking-widest": ".18em",
+        "--blur-md": "22px", "--blur-xl": "34px",
+        "--glow-color": "#ff7a1acc",
+        "--transition-speed": "1.7"
+      }
+    },
     "bos-sablon": {
       name: "Yeni Temam",
       colors: {
@@ -589,18 +634,30 @@
   ];
   var ALLOWED_LENGTH_KEYS = [
     "--radius", "--radius-sm", "--radius-md", "--radius-lg", "--radius-xl", "--radius-2xl", "--radius-3xl",
-    "--stroke-thin", "--stroke-thick"
+    "--stroke-thin", "--stroke-thick",
+    "--blur-sm", "--blur-md", "--blur-xl", "--blur-2xl", "--blur-3xl"
   ];
   var ALLOWED_WEIGHT_KEYS = [
     "--font-weight-normal", "--font-weight-medium", "--font-weight-semibold",
     "--font-weight-bold", "--font-weight-extrabold", "--font-weight-black"
   ];
-  var ALL_APPLIED_KEYS = ALLOWED_COLORS.concat(ALLOWED_LENGTH_KEYS, ALLOWED_WEIGHT_KEYS);
+  var ALLOWED_TRACKING_KEYS = [
+    "--tracking-tight", "--tracking-wide", "--tracking-wider", "--tracking-widest"
+  ];
+  var ALLOWED_GLOW_KEYS = ["--glow-color"];
+  var ALLOWED_SPEED_KEYS = ["--transition-speed"];
+  var ALL_APPLIED_KEYS = ALLOWED_COLORS.concat(
+    ALLOWED_LENGTH_KEYS, ALLOWED_WEIGHT_KEYS, ALLOWED_TRACKING_KEYS, ALLOWED_GLOW_KEYS, ALLOWED_SPEED_KEYS
+  );
 
   var RE_COLOR_HEX = /^#[0-9a-f]{6}$/i;
   var RE_COLOR_RGB = /^rgba?\(/i;
   var RE_LENGTH = /^[0-9.]+(px|rem|em)$/i;
   var RE_WEIGHT = /^[1-9]00$/;
+  var RE_TRACKING = /^-?[0-9.]+(px|rem|em)$/i;
+  var RE_GLOW_HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
+  var RE_GLOW_RGB = /^rgba?\(/i;
+  var RE_SPEED = /^[0-9]+(\.[0-9]+)?$/;
 
   var jsonInput = document.getElementById("jsonInput");
   var statusBox = document.getElementById("status");
@@ -643,6 +700,19 @@
           } else if (ALLOWED_WEIGHT_KEYS.indexOf(key) !== -1) {
             if (!RE_WEIGHT.test(val)) {
               errors.push("THEME_INVALID: geçersiz yazı kalınlığı " + key + " = " + val + " (100-900 arası, yüzlük)");
+            }
+          } else if (ALLOWED_TRACKING_KEYS.indexOf(key) !== -1) {
+            if (!RE_TRACKING.test(val)) {
+              errors.push("THEME_INVALID: geçersiz harf aralığı " + key + " = " + val);
+            }
+          } else if (ALLOWED_GLOW_KEYS.indexOf(key) !== -1) {
+            if (!RE_GLOW_HEX.test(val) && !RE_GLOW_RGB.test(val)) {
+              errors.push("THEME_INVALID: geçersiz parıltı rengi " + key + " = " + val);
+            }
+          } else if (ALLOWED_SPEED_KEYS.indexOf(key) !== -1) {
+            var speedNum = parseFloat(val);
+            if (!RE_SPEED.test(val) || isNaN(speedNum) || speedNum < 0.2 || speedNum > 4) {
+              errors.push("THEME_INVALID: geçersiz geçiş hızı " + key + " = " + val + " (0.2-4 arası olmalı)");
             }
           } else {
             errors.push("THEME_INVALID: bilinmeyen anahtar " + key);
