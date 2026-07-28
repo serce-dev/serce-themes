@@ -1,0 +1,27 @@
+{
+  "name": "Detay Vitrini",
+  "colors": {
+    "--color-bg": "#0a0f1e",
+    "--color-surface": "#141b2e",
+    "--color-surface-2": "#1c2540",
+    "--color-border": "#2c3a5e",
+    "--color-text": "#f1f4fb",
+    "--color-muted": "#94a1c4",
+    "--color-accent": "#7c5cff",
+    "--color-accent-glow": "#a586ff",
+    "--color-secondary": "#f05bb0",
+    "--color-cyber": "#46cdff",
+    "--color-success": "#22c55e",
+    "--color-warning": "#f59e0b",
+    "--color-danger": "#ef4444"
+  },
+  "radius": {
+    "--radius-lg": "0.75rem",
+    "--stroke-thin": "1px",
+    "--border-style": "dashed",
+    "--gradient-angle": "250deg",
+    "--selection-color": "#7c5cffcc",
+    "--bg-pattern": "grid",
+    "--density-scale": "0.9"
+  }
+}

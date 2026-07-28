@@ -33,9 +33,25 @@ Hepsi **tamamen opsiyonel** ve additive-only: tanımlamazsanız hiçbir şey de�
 - **Kenarlık asimetrisi (`--stroke-bevel-light` / `--stroke-bevel-dark`)** — kenarlığın üst+sol tarafı ile alt+sağ tarafına farklı kalınlık verilebiliyor. Bu, Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton hissi yaratıyor. Kasıtlı olarak sadece **kalınlık** — renk hâlâ tek bir `--color-border`'dan geliyor, ayrı bir bevel rengi eklemedik (bkz. [THEME_SCHEMA.md](./THEME_SCHEMA.md#kenarlık-asimetrisi-bevel) için gerekçe). Örnek: [`examples/kabartma-buton.json`](./examples/kabartma-buton.json).
 - **"Kolay Mod" — kod yazmadan tema oluşturma.** Artık JSON hiç bilmeseniz de olur: Serçe uygulamasında **#tema-onay** kanalındaki **Tema Gönder** butonuna bastığınızda açılan pencere varsayılan olarak "Kolay Mod"da açılıyor — renk seçiciler, kaydırıcılar ve checkbox'larla temanızı görsel olarak kurup canlı bir mini önizlemede anında görebiliyorsunuz. Deneyimli kullanıcılar için ham JSON yapıştırma seçeneği ("JSON" sekmesi) hâlâ duruyor; ikisi de aynı doğrulama kurallarından geçip aynı şekilde ekibe gönderiliyor. Bu depo ve şema, iki yol için de aynı kalıyor — Kolay Mod sadece aynı JSON'u üretmenin görsel bir yolu.
 
+## 🆕 Yeni: seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu, yoğunluk
+
+Şema 5 alan daha kazandı — toplam 33 alan oldu. Hepsi yine **tamamen opsiyonel** ve additive-only:
+
+| Yeni yetenek | Ne değişiyor |
+|---|---|
+| **Seçim rengi (`--selection-color`)** | Metni fare ile seçtiğinizde (mavi/gri) arkaplanın rengi — kendi vurgu renginizle eşleştirebilirsiniz. |
+| **Gradyan açısı (`--gradient-angle`)** | Aktif kanal/sunucu pilleri ve avatar halkalarındaki gradyanın yönü (0–360°) — dikey, yatay veya çapraz akış. |
+| **Kenarlık stili (`--border-style`)** | Standart kenarlıkların çizgi tipi: düz, kesikli (`dashed`) veya noktalı (`dotted`). |
+| **Arkaplan dokusu (`--bg-pattern`)** | Sayfa zemininde ince bir doku: yok, noktalar, ızgara veya çapraz çizgi — sabit, önceden tanımlı 4 seçenekten biri (rastgele URL/görsel kabul edilmez, güvenlik gereği). |
+| **Yoğunluk (`--density-scale`)** | Mesaj ve kanal satırlarının dikey boşluğunu 0.7–1.3 arası ölçekler — daha sık ("kompakt") veya daha ferah bir liste. |
+
+Tam kural/regex açıklaması için [THEME_SCHEMA.md](./THEME_SCHEMA.md); hepsini birlikte kullanan örnek: [`examples/detay-vitrini.json`](./examples/detay-vitrini.json).
+
+Bununla birlikte, uygulama içindeki **Kolay Mod** tema oluşturucusu da yeniden tasarlandı: önizleme artık kontrol kutusunun **sağında, ayrı ve dikey ortalanmış bir panelde**, tüm yeni+eski alanları aynı anda gösteren zengin bir mini arayüz mockup'ı olarak duruyor; her kaydırıcı/seçicinin altında ne değiştirdiğini anlatan kısa bir açıklama var; köşe yuvarlaklığı kaydırıcısındaki eski "ani sıçrama" hissi düzeltildi (artık uçtan uca pürüzsüz ve çeşitli); ve tema gönderme penceresinin üstündeki kalın gradyan şerit kaldırılıp daha sakin/düz bir başlığa çevrildi.
+
 ## Nasıl çalışır (kısaca)
 
-- Bir tema, yalnızca **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)**, **yazı kalınlığı**, **harf aralığı**, **bulanıklık**, **parıltı rengi** ve **geçiş hızı** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
+- Bir tema, yalnızca **renk**, **köşe yuvarlaklığı**, **kenarlık kalınlığı (stroke)**, **kenarlık stili**, **yazı kalınlığı**, **harf aralığı**, **bulanıklık**, **parıltı rengi**, **geçiş hızı**, **seçim rengi**, **gradyan açısı**, **arkaplan dokusu** ve **yoğunluk** değerlerinden oluşan düz bir JSON'dur — kod, script veya başka hiçbir şey çalıştırılmaz.
 - Şema dışına çıkan her gönderim veritabanı seviyesinde (Postgres trigger) otomatik reddedilir — bu, uygulamanın geri kalanının **hiçbir zaman** etkilenmeyeceğini garanti eder.
 - Bir tema uygulandığında değişen tek şey, tarayıcıda `document.documentElement` üzerine satır-içi yazılan birkaç CSS değişkenidir; hiçbir dosya değişmez. Bu yüzden varsayılana dönüş her zaman anlık ve kayıpsızdır.
 - Yayınlanmadan önce her gönderim ekip tarafından elle incelenir. Onaylanan her tema, **Tema Botu** tarafından otomatik olarak [Serçe Temaları sunucusundaki](https://serçe.com/sunucu/serce-temalari) **#temalar** kanalına bir kart olarak paylaşılır — karttaki **Uygula** butonuna basmak, Ayarlar'a gitmeden temayı anında dener.

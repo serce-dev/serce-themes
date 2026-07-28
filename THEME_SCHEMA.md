@@ -18,7 +18,7 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 - `name` — string, tema adı (sunucudaki #tema-onay kanalına gönderirken kullanılır, veritabanı alanı ayrı tutulur).
 - `colors` — **zorunlu**, aşağıdaki 13 anahtardan istediğiniz kadarını içerebilen obje.
-- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı olmak üzere **28 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
+- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + kenarlık stili + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı + seçim rengi + gradyan açısı + arkaplan dokusu + yoğunluk olmak üzere **33 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
 
 Şemada olmayan bir tema, otomatik yayınlanmaz; **her gönderim yayınlanmadan önce ekip tarafından elle incelenir** (bkz. [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
@@ -176,6 +176,75 @@ Birim taşımayan, düz bir **çarpan** sayısıdır — mutlak bir süre değil
 ^[0-9]+(\.[0-9]+)?$   (ayrıca: 0.2 ≤ değer ≤ 4)
 ```
 
+### Seçim rengi (text selection)
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--selection-color` | Kullanıcı bir metni fareyle/parmakla seçtiğinde görünen vurgu rengi (tarayıcı varsayılanı yerine) |
+
+**Değer formatı:** glow ile aynı — 6 veya 8 haneli hex (8 hanelisi alfa taşır) ya da `rgba(...)`.
+
+```
+^#[0-9a-f]{6}([0-9a-f]{2})?$
+^rgba?\(
+```
+
+### Gradyan açısı
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--gradient-angle` | Uygulama içindeki vurgu gradyanlarının (aktif sekme, aktif kanal pili, varsayılan avatar) yönü |
+
+Vurgu renklerine dokunmadan aynı temayı bambaşka bir "akış" hissi ile sunar — ör. çapraz (`45deg`) vs yatay (`0deg`) geçişler.
+
+**Değer formatı:** `"Ndeg"` biçiminde, 0 ile 360 arası (dahil) tam sayı.
+
+```
+^[0-9]+deg$   (ayrıca: 0 ≤ değer ≤ 360)
+```
+
+### Kenarlık stili
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--border-style` | Standart (`border`, `border-2`) kenarlıkların çizgi stili |
+
+**Değer formatı:** kapalı bir liste — sadece üç değerden biri kabul edilir.
+
+```
+solid | dashed | dotted
+```
+
+Not: uygulamanın kendi kasıtlı `border-dashed`/`border-dotted` kullanımları (ör. boş-durum kutuları) bu ayardan etkilenmez — sadece düz `border`/`border-2` sınıflarını hedefler.
+
+### Arkaplan dokusu
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--bg-pattern` | Uygulama zemine eklenen hafif, dahili bir doku katmanı |
+
+**Kullanıcıdan asla dışarıdan bir URL veya görsel kabul edilmez** — sadece önceden tanımlı, kapalı bir isim listesinden seçim yapılır; Serçe bu ismi kendi dahili gradyan desenine çözer.
+
+**Değer formatı:** kapalı bir liste.
+
+```
+none | dots | grid | diagonal
+```
+
+### Yoğunluk (density)
+
+| Anahtar | Nerede kullanılır |
+|---|---|
+| `--density-scale` | SADECE mesaj satırı ve kanal listesi satırının dikey boşluğunu ölçekler |
+
+Uygulama genelindeki diğer onlarca padding/boşluk değerine **kasıtlı olarak dokunulmaz** — bunlar işlevsel yerleşimi (buton/ikon hizası, dokunma hedefleri) taşıdığı için genel bir ölçekleme riskli olurdu. Bu yüzden kapsam bilinçli olarak sadece bu iki satıra daraltıldı.
+
+**Değer formatı:** `0.7` ile `1.3` arası (dahil), noktalı ondalık sayı. `1` = standart (dokunmamışsınız gibi), `<1` = daha sıkı/kompakt, `>1` = daha ferah.
+
+```
+^[0-9]+(\.[0-9]+)?$   (ayrıca: 0.7 ≤ değer ≤ 1.3)
+```
+
 ## Neden bu kadar kısıtlı?
 
 Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — kullanıcı bir temayı beğenmezse Ayarlar'dan veya bildirim üzerinden tek tıkla anında varsayılana dönebilmeli. Bunu garanti edebilmek için temalar **hiçbir zaman** CSS dosyasını değiştirmez; yalnızca yukarıdaki CSS değişkenlerinin değerini `document.documentElement` üzerinde satır-içi olarak günceller. Şema dışına çıkan (ör. bilinmeyen bir anahtar, `url()` içeren bir değer, script) her gönderim veritabanı seviyesinde reddedilir.
@@ -207,6 +276,7 @@ Bu 6 resmi temanın dışında, **sadece belirli yeni alanları göstermek için
 
 - [`nebula-glow.json`](./examples/nebula-glow.json) — turuncu/mor neon "glow" gölgeler, sıkı tracking'li iri başlıklar, güçlü buzlu-cam bulanıklığı ve standarttan %70 daha yavaş/"sakin" geçiş hızı
 - [`kabartma-buton.json`](./examples/kabartma-buton.json) — `--stroke-bevel-light`/`--stroke-bevel-dark` ile Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton kenarlığı örneği
+- [`detay-vitrini.json`](./examples/detay-vitrini.json) — en yeni 5 alanın (seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu, yoğunluk) hepsini bir arada gösteren örnek
 
 ## `radius` değerlerinin sınırı yok — aşırı büyük değerler "hap" şekli üretir
 
