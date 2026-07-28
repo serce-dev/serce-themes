@@ -109,7 +109,7 @@ Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — 
 - **`--color-muted`, `--color-text`'ten biraz daha soluk ama yine de okunabilir olmalı** — ikisi neredeyse aynıysa hiyerarşi kaybolur; aradaki fark çok büyükse ikincil metin okunaksız olur.
 - Açık (light) temalarda özellikle dikkatli olun: `--color-text`/`--color-border`/`--color-muted` mutlaka koyu tonlar olmalı — bunlar açık kalırsa (koyu tema alışkanlığıyla) metin ve kenarlıklar arka planla neredeyse aynı renk olur.
 
-[`examples/`](./examples)'daki 6 tema, hem koyu hem açık paletlerde bu dengeyi nasıl kurduğumuzu gösteriyor — özellikle [`vintage-krem.json`](./examples/vintage-krem.json) açık bir temanın nasıl kurulacağına iyi bir referans.
+[`examples/`](./examples)'daki 6 tema, hem koyu hem açık paletlerde bu dengeyi nasıl kurduğumuzu gösteriyor — özellikle [`luna-mavi.json`](./examples/luna-mavi.json) açık bir temanın nasıl kurulacağına iyi bir referans.
 
 ## Örnekler
 
@@ -120,4 +120,8 @@ Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — 
 - [`oyun-makinesi.json`](./examples/oyun-makinesi.json) — büyütülmüş radius + kalın kenarlık (`--stroke-thin: 3px`/`--stroke-thick: 5px`) + kalın metin ile "dolgun/pofuduk" buton görünümü örneği
 - [`retro-terminal.json`](./examples/retro-terminal.json) — tamamen köşeli görünüm (`--radius*: 0px`) + kalın kenarlık (`--stroke-thin`/`--stroke-thick`) + kalın metin (`--font-weight-bold: 800`) örneği
 - [`cizgi-roman.json`](./examples/cizgi-roman.json) — sıkı/küçük radius + parlak beyaz "mürekkep" kenarlık ile grafik-roman görünümü örneği
-- [`vintage-krem.json`](./examples/vintage-krem.json) — açık (light) bir temanın nasıl kurulacağına örnek, büyütülmüş radius ile dokulu/retro görünüm
+- [`luna-mavi.json`](./examples/luna-mavi.json) — açık (light) bir temanın nasıl kurulacağına örnek; tüm radius anahtarları `999px`'e ayarlanarak her buton/kart tamamen "hap" (pill) şekline getiriliyor — herhangi bir öğeyi kapsül biçimine sokmanın en basit yolu bu
+
+## `radius` değerlerinin sınırı yok — aşırı büyük değerler "hap" şekli üretir
+
+`--radius*` anahtarları için üst sınır yok, sadece `^[0-9.]+(px|rem|em)$` formatı zorunlu. Bir öğenin gerçek yüksekliğinden büyük herhangi bir değer (ör. `999px`) o öğeyi otomatik olarak tam kapsül/hap şekline sokar — bu, ayrı bir "tam yuvarlak" anahtarı icat etmeden aynı 7 radius token'ıyla elde ediliyor. `luna-mavi.json` bunun canlı örneği.

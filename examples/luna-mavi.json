@@ -1,0 +1,31 @@
+{
+  "name": "Luna Mavi",
+  "colors": {
+    "--color-bg": "#ece9d8",
+    "--color-surface": "#ffffff",
+    "--color-surface-2": "#d4d0c8",
+    "--color-border": "#0054e3",
+    "--color-text": "#1a1a1a",
+    "--color-muted": "#5a5a5a",
+    "--color-accent": "#245edc",
+    "--color-accent-glow": "#4d94ff",
+    "--color-secondary": "#3ea847",
+    "--color-cyber": "#ff8c00",
+    "--color-success": "#3ea847",
+    "--color-warning": "#ffb100",
+    "--color-danger": "#d13438"
+  },
+  "radius": {
+    "--radius": "999px",
+    "--radius-sm": "999px",
+    "--radius-md": "999px",
+    "--radius-lg": "999px",
+    "--radius-xl": "999px",
+    "--radius-2xl": "999px",
+    "--radius-3xl": "999px",
+    "--stroke-thin": "2px",
+    "--stroke-thick": "3px",
+    "--font-weight-bold": "700",
+    "--font-weight-semibold": "600"
+  }
+}
