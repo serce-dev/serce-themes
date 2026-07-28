@@ -22,6 +22,7 @@
     "--gradient-angle": "250deg",
     "--selection-color": "#7c5cffcc",
     "--bg-pattern": "grid",
+    "--bg-pattern-color": "#7c5cff55",
     "--density-scale": "0.9"
   }
 }

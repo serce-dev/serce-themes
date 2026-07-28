@@ -18,7 +18,7 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 - `name` — string, tema adı (sunucudaki #tema-onay kanalına gönderirken kullanılır, veritabanı alanı ayrı tutulur).
 - `colors` — **zorunlu**, aşağıdaki 13 anahtardan istediğiniz kadarını içerebilen obje.
-- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + kenarlık stili + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı + seçim rengi + gradyan açısı + arkaplan dokusu + yoğunluk olmak üzere **33 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
+- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + kenarlık stili + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı + seçim rengi + gradyan açısı + arkaplan dokusu (+ doku rengi) + yoğunluk olmak üzere **34 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
 
 Şemada olmayan bir tema, otomatik yayınlanmaz; **her gönderim yayınlanmadan önce ekip tarafından elle incelenir** (bkz. [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
@@ -221,14 +221,16 @@ Not: uygulamanın kendi kasıtlı `border-dashed`/`border-dotted` kullanımları
 
 | Anahtar | Nerede kullanılır |
 |---|---|
-| `--bg-pattern` | Uygulama zemine eklenen hafif, dahili bir doku katmanı |
+| `--bg-pattern` | Sadece sayfa zemininde DEĞİL — kanal listesi, üye paneli, sohbet arka planı, ayar/boost/başarım/sticker kartları dahil uygulamanın TÜM "kutu" yüzeylerinde görünen hafif, dahili bir doku katmanı |
+| `--bg-pattern-color` | Dokunun çizgi/nokta rengi — opsiyonel, tanımlanmazsa nötr beyaz-yarısaydam ton kullanılır |
 
-**Kullanıcıdan asla dışarıdan bir URL veya görsel kabul edilmez** — sadece önceden tanımlı, kapalı bir isim listesinden seçim yapılır; Serçe bu ismi kendi dahili gradyan desenine çözer.
+**Kullanıcıdan asla dışarıdan bir URL veya görsel kabul edilmez** — sadece önceden tanımlı, kapalı bir isim listesinden seçim yapılır; Serçe bu ismi kendi dahili gradyan desenine çözer. Doku rengi ayrı bir renk alanıyla ayarlanabilir, ama desenin şekli (nokta/ızgara/çapraz çizgi) hep bu 4 seçenekten biri kalır.
 
-**Değer formatı:** kapalı bir liste.
+**Değer formatı:**
 
 ```
-none | dots | grid | diagonal
+--bg-pattern:       none | dots | grid | diagonal   (kapalı liste)
+--bg-pattern-color: #rrggbb veya #rrggbbaa veya rgba(...)   (glow/seçim rengiyle aynı format)
 ```
 
 ### Yoğunluk (density)

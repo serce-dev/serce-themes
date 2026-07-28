@@ -661,7 +661,8 @@
       radius: {
         "--radius-lg": "0.75rem", "--stroke-thin": "1px",
         "--border-style": "dashed", "--gradient-angle": "250deg",
-        "--selection-color": "#7c5cffcc", "--bg-pattern": "grid", "--density-scale": "0.9"
+        "--selection-color": "#7c5cffcc", "--bg-pattern": "grid", "--bg-pattern-color": "#7c5cff55",
+        "--density-scale": "0.9"
       }
     },
     "bos-sablon": {
@@ -701,19 +702,23 @@
   var ALLOWED_GRADIENT_ANGLE_KEYS = ["--gradient-angle"];
   var ALLOWED_BORDER_STYLE_KEYS = ["--border-style"];
   var ALLOWED_BG_PATTERN_KEYS = ["--bg-pattern"];
+  var ALLOWED_BG_PATTERN_COLOR_KEYS = ["--bg-pattern-color"];
   var ALLOWED_DENSITY_KEYS = ["--density-scale"];
   var ALL_APPLIED_KEYS = ALLOWED_COLORS.concat(
     ALLOWED_LENGTH_KEYS, ALLOWED_WEIGHT_KEYS, ALLOWED_TRACKING_KEYS, ALLOWED_GLOW_KEYS, ALLOWED_SPEED_KEYS,
-    ALLOWED_SELECTION_KEYS, ALLOWED_GRADIENT_ANGLE_KEYS, ALLOWED_BORDER_STYLE_KEYS, ALLOWED_BG_PATTERN_KEYS, ALLOWED_DENSITY_KEYS
+    ALLOWED_SELECTION_KEYS, ALLOWED_GRADIENT_ANGLE_KEYS, ALLOWED_BORDER_STYLE_KEYS, ALLOWED_BG_PATTERN_KEYS,
+    ALLOWED_BG_PATTERN_COLOR_KEYS, ALLOWED_DENSITY_KEYS
   );
   var BG_PATTERN_DERIVED_KEY = "--bg-pattern-image";
 
   // themeEngine.ts'teki BG_PATTERN_IMAGES ile birebir aynı — kapalı liste isim →
-  // gerçek gradyan değeri. Kullanıcıdan asla URL/görsel kabul edilmez.
+  // gerçek gradyan değeri. Kullanıcıdan asla URL/görsel kabul edilmez. Çizgi/nokta
+  // rengi --bg-pattern-color ile ayarlanabilir; tanımsızsa nötr beyaz-yarısaydam
+  // ton (eski davranış) korunur.
   var BG_PATTERN_IMAGES = {
-    dots: "radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1px, transparent 0) 0 0/22px 22px",
-    grid: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px) 0 0/28px 28px",
-    diagonal: "repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 1px, transparent 1px 14px)"
+    dots: "radial-gradient(circle at 1px 1px, var(--bg-pattern-color, rgba(255,255,255,.06)) 1px, transparent 0) 0 0/22px 22px",
+    grid: "linear-gradient(var(--bg-pattern-color, rgba(255,255,255,.045)) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, var(--bg-pattern-color, rgba(255,255,255,.045)) 1px, transparent 1px) 0 0/28px 28px",
+    diagonal: "repeating-linear-gradient(45deg, var(--bg-pattern-color, rgba(255,255,255,.035)) 0 1px, transparent 1px 14px)"
   };
   var BORDER_STYLE_VALUES = ["solid", "dashed", "dotted"];
   var BG_PATTERN_VALUES = ["none", "dots", "grid", "diagonal"];
@@ -802,6 +807,10 @@
           } else if (ALLOWED_BG_PATTERN_KEYS.indexOf(key) !== -1) {
             if (BG_PATTERN_VALUES.indexOf(val) === -1) {
               errors.push("THEME_INVALID: geçersiz arkaplan dokusu " + key + " = " + val + " (none/dots/grid/diagonal olmalı)");
+            }
+          } else if (ALLOWED_BG_PATTERN_COLOR_KEYS.indexOf(key) !== -1) {
+            if (!RE_SELECTION_HEX.test(val) && !RE_SELECTION_RGB.test(val)) {
+              errors.push("THEME_INVALID: geçersiz doku rengi " + key + " = " + val);
             }
           } else if (ALLOWED_DENSITY_KEYS.indexOf(key) !== -1) {
             var densityNum = parseFloat(val);
