@@ -117,7 +117,7 @@ Serçe'nin standart tasarımı (Mor Gece paleti) hiçbir zaman bozulmamalı — 
 
 - [`gece-mavisi.json`](./examples/gece-mavisi.json)
 - [`kizil-alev.json`](./examples/kizil-alev.json)
-- [`orman-yesili.json`](./examples/orman-yesili.json)
+- [`oyun-makinesi.json`](./examples/oyun-makinesi.json) — büyütülmüş radius + kalın kenarlık (`--stroke-thin: 3px`/`--stroke-thick: 5px`) + kalın metin ile "dolgun/pofuduk" buton görünümü örneği
 - [`retro-terminal.json`](./examples/retro-terminal.json) — tamamen köşeli görünüm (`--radius*: 0px`) + kalın kenarlık (`--stroke-thin`/`--stroke-thick`) + kalın metin (`--font-weight-bold: 800`) örneği
-- [`pastel-bulut.json`](./examples/pastel-bulut.json) — radius alanının kısmi kullanımına örnek
+- [`cizgi-roman.json`](./examples/cizgi-roman.json) — sıkı/küçük radius + parlak beyaz "mürekkep" kenarlık ile grafik-roman görünümü örneği
 - [`vintage-krem.json`](./examples/vintage-krem.json) — açık (light) bir temanın nasıl kurulacağına örnek, büyütülmüş radius ile dokulu/retro görünüm

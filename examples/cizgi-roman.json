@@ -1,0 +1,30 @@
+{
+  "name": "Çizgi Roman",
+  "colors": {
+    "--color-bg": "#0d0d1a",
+    "--color-surface": "#16162e",
+    "--color-surface-2": "#1f1f42",
+    "--color-border": "#ffffff",
+    "--color-text": "#f5f5ff",
+    "--color-muted": "#9d9dcf",
+    "--color-accent": "#ff2d78",
+    "--color-accent-glow": "#ff6fa8",
+    "--color-secondary": "#00e5ff",
+    "--color-cyber": "#ffe600",
+    "--color-success": "#22c55e",
+    "--color-warning": "#ffe600",
+    "--color-danger": "#ef4444"
+  },
+  "radius": {
+    "--radius": "0.375rem",
+    "--radius-sm": "0.25rem",
+    "--radius-md": "0.3rem",
+    "--radius-lg": "0.4rem",
+    "--radius-xl": "0.5rem",
+    "--radius-2xl": "0.625rem",
+    "--radius-3xl": "0.75rem",
+    "--stroke-thin": "3px",
+    "--stroke-thick": "4px",
+    "--font-weight-bold": "900"
+  }
+}
