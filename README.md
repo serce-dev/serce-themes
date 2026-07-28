@@ -33,24 +33,51 @@ Hepsi **tamamen opsiyonel** ve additive-only: tanımlamazsanız hiçbir şey de�
 - **Kenarlık asimetrisi (`--stroke-bevel-light` / `--stroke-bevel-dark`)** — kenarlığın üst+sol tarafı ile alt+sağ tarafına farklı kalınlık verilebiliyor. Bu, Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton hissi yaratıyor. Kasıtlı olarak sadece **kalınlık** — renk hâlâ tek bir `--color-border`'dan geliyor, ayrı bir bevel rengi eklemedik (bkz. [THEME_SCHEMA.md](./THEME_SCHEMA.md#kenarlık-asimetrisi-bevel) için gerekçe). Örnek: [`examples/kabartma-buton.json`](./examples/kabartma-buton.json).
 - **"Kolay Mod" — kod yazmadan tema oluşturma.** Artık JSON hiç bilmeseniz de olur: Serçe uygulamasında **#tema-onay** kanalındaki **Tema Gönder** butonuna bastığınızda açılan pencere varsayılan olarak "Kolay Mod"da açılıyor — renk seçiciler, kaydırıcılar ve checkbox'larla temanızı görsel olarak kurup canlı bir mini önizlemede anında görebiliyorsunuz. Deneyimli kullanıcılar için ham JSON yapıştırma seçeneği ("JSON" sekmesi) hâlâ duruyor; ikisi de aynı doğrulama kurallarından geçip aynı şekilde ekibe gönderiliyor. Bu depo ve şema, iki yol için de aynı kalıyor — Kolay Mod sadece aynı JSON'u üretmenin görsel bir yolu.
 
-## 🆕 Yeni: seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu (+ rengi), yoğunluk
+## 🆕 Yeni: seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu (+ rengi + boşluğu), yoğunluk
 
-Şema 6 alan daha kazandı — toplam 34 alan oldu. Hepsi yine **tamamen opsiyonel** ve additive-only:
+Şema 7 alan daha kazandı — toplam 35 alan oldu. Hepsi yine **tamamen opsiyonel** ve additive-only:
 
 | Yeni yetenek | Ne değişiyor |
 |---|---|
 | **Seçim rengi (`--selection-color`)** | Metni fare ile seçtiğinizde (mavi/gri) arkaplanın rengi — kendi vurgu renginizle eşleştirebilirsiniz. |
 | **Gradyan açısı (`--gradient-angle`)** | Aktif kanal/sunucu pilleri ve avatar halkalarındaki gradyanın yönü (0–360°) — dikey, yatay veya çapraz akış. |
 | **Kenarlık stili (`--border-style`)** | Standart kenarlıkların çizgi tipi: düz, kesikli (`dashed`) veya noktalı (`dotted`). |
-| **Arkaplan dokusu (`--bg-pattern`)** | Uygulamanın TÜM "kutu" yüzeylerinde (kanal listesi, üye paneli, sohbet arka planı, ayar/boost/başarım/sticker kartları) görünen ince bir doku: yok, noktalar, ızgara veya çapraz çizgi — sabit, önceden tanımlı 4 seçenekten biri (rastgele URL/görsel kabul edilmez, güvenlik gereği). |
-| **Doku rengi (`--bg-pattern-color`)** | `--bg-pattern`in çizgi/nokta rengi — opsiyonel, tanımlanmazsa nötr beyaz-yarısaydam ton kullanılır. |
+| **Arkaplan dokusu (`--bg-pattern`)** | Uygulamanın TÜM "kutu" yüzeylerinde (kanal listesi, üye paneli, sohbet arka planı, ayar/boost/başarım/sticker kartları) görünen ince bir doku — **7 seçenek**: yok, noktalar, ızgara, çapraz çizgi, çift çapraz ("kafes"), yatay çizgiler, dikey çizgiler. Rastgele URL/görsel asla kabul edilmez, güvenlik gereği. |
+| **Doku rengi (`--bg-pattern-color`)** | `--bg-pattern`in çizgi/nokta rengi — opsiyonel, tanımlanmazsa her desenin kendi nötr beyaz-yarısaydam tonu kullanılır. |
+| **Doku boşluğu (`--bg-pattern-size`)** | Desenin aralığı/sıklığı — tüm desenler için ortak, tek bir uzunluk değeri (ör. `12px` daha sık, `40px` daha seyrek). |
 | **Yoğunluk (`--density-scale`)** | Mesaj ve kanal satırlarının dikey boşluğunu 0.7–1.3 arası ölçekler — daha sık ("kompakt") veya daha ferah bir liste. |
 
 Tam kural/regex açıklaması için [THEME_SCHEMA.md](./THEME_SCHEMA.md); hepsini birlikte kullanan örnek: [`examples/detay-vitrini.json`](./examples/detay-vitrini.json).
 
-**Düzeltme:** `--bg-pattern` ilk sürümünde sadece sayfanın en dış zemininde (`body`) uygulanıyordu — uygulamanın gerçek arayüzünde bu alan neredeyse tamamen kanal listesi/sohbet/üye paneli gibi "kutular" tarafından kaplandığı için doku pratikte hiç görünmüyordu. Artık doku doğrudan bu kutuların kendi arka planına da uygulanıyor.
+**Düzeltme (2 tur halinde):** `--bg-pattern` ilk sürümünde sadece sayfanın en dış zemininde (`body`) uygulanıyordu — uygulamanın gerçek arayüzünde bu alan neredeyse tamamen kanal listesi/sohbet/üye paneli gibi "kutular" tarafından kaplandığı için doku pratikte hiç görünmüyordu; bu düzeltildi, doku artık bu kutuların kendi arka planına da uygulanıyor. Ardından ikinci bir bug daha bulundu: `dots`/`grid` desenleri o kutularda HÂLÂ görünmüyordu (sadece `diagonal` çalışıyordu) — kök sebep, eski değerlerin CSS'in `background` kısaltmasına özgü bir boyut eki taşıyıp `background-image` özelliğinde geçersiz sayılmasıydı. Bu da düzeltildi ve aynı zamanda 3 yeni desen (`crosshatch`/`horizontal`/`vertical`) + ayarlanabilir boşluk (`--bg-pattern-size`) eklendi.
 
-Bununla birlikte, uygulama içindeki **Kolay Mod** tema oluşturucusu da yeniden tasarlandı: önizleme artık kontrol kutusunun **sağında, ayrı ve dikey ortalanmış bir panelde**, tüm yeni+eski alanları aynı anda gösteren zengin bir mini arayüz mockup'ı olarak duruyor; her kaydırıcı/seçicinin altında ne değiştirdiğini anlatan kısa bir açıklama var; köşe yuvarlaklığı kaydırıcısındaki eski "ani sıçrama" hissi düzeltildi (artık uçtan uca pürüzsüz ve çeşitli); ve tema gönderme penceresinin üstündeki kalın gradyan şerit kaldırılıp daha sakin/düz bir başlığa çevrildi.
+Bununla birlikte, uygulama içindeki **Kolay Mod** tema oluşturucusu da yeniden tasarlandı: önizleme artık kontrol kutusunun **sağında, ayrı ve dikey ortalanmış bir panelde**, tüm yeni+eski alanları aynı anda gösteren zengin bir mini arayüz mockup'ı olarak duruyor; her kaydırıcı/seçicinin altında ne değiştirdiğini anlatan kısa bir açıklama var; köşe yuvarlaklığı kaydırıcısındaki eski "ani sıçrama" hissi düzeltildi (artık uçtan uca pürüzsüz ve çeşitli); ve tema gönderme penceresinin üstündeki kalın gradyan şerit kaldırılıp daha sakin/düz bir başlığa çevrildi. Arkaplan dokusu seçici de JSON hiç bilmeyenler için tüm 7 deseni, bir boşluk kaydırıcısını ve opsiyonel bir renk seçiciyi Kolay Mod'a taşıdı — canlı önizleme panelinde anında görülebiliyor.
+
+## Tüm özelleştirilebilir alanlar (48 anahtar: 13 renk + 35 "radius")
+
+Aşağıdaki tablo, bugüne kadar eklenen HER alanı kategori kategori listeler. Hepsi aynı iki objede (`colors`/`radius`) yaşar, hepsi opsiyoneldir, ve hepsi **serbestçe birlikte kullanılabilir** — aralarında herhangi bir kısıtlama/bağımlılık yok (tek istisna: `--bg-pattern` `none` ise `--bg-pattern-color`/`--bg-pattern-size` görünür bir etki yaratmaz, ama göndermeniz yine de hatasız kabul edilir).
+
+| Kategori | Alanlar | Sayı |
+|---|---|---|
+| **Renkler** (`colors`) | `--color-bg`, `--color-surface`, `--color-surface-2`, `--color-border`, `--color-text`, `--color-muted`, `--color-accent`, `--color-accent-glow`, `--color-secondary`, `--color-cyber`, `--color-success`, `--color-warning`, `--color-danger` | 13 |
+| **Köşe yuvarlaklığı** | `--radius`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-2xl`, `--radius-3xl` | 7 |
+| **Kenarlık** | `--stroke-thin`, `--stroke-thick`, `--stroke-bevel-light`, `--stroke-bevel-dark`, `--border-style` | 5 |
+| **Yazı kalınlığı** | `--font-weight-normal/medium/semibold/bold/extrabold/black` | 6 |
+| **Harf aralığı** | `--tracking-tight/wide/wider/widest` | 4 |
+| **Bulanıklık** | `--blur-sm/md/xl/2xl/3xl` | 5 |
+| **Efektler** | `--glow-color`, `--transition-speed`, `--selection-color`, `--gradient-angle` | 4 |
+| **Arkaplan dokusu** | `--bg-pattern`, `--bg-pattern-color`, `--bg-pattern-size` | 3 |
+| **Yoğunluk** | `--density-scale` | 1 |
+
+Örnek "tarifler" — bunlar sadece fikir vermek için, sayısız kombinasyondan birkaçı:
+
+- **"Retro terminal"**: keskin köşeler (`--radius: 0px`) + kalın stroke + `--bg-pattern: horizontal` (CRT tarama çizgisi hissi)
+- **"Kahoot/oyun makinesi"**: dolgun köşeler + bevel (kabartma buton) + `--bg-pattern: dots`
+- **"Windows XP Luna"**: 999px "hap" radius + parlak kenarlık + `--bg-pattern: none`
+- **"Mimari plan/blueprint"**: `--bg-pattern: grid` + geniş `--bg-pattern-size` + soğuk mavi-cyan palet
+- **"Kafes/örgü"**: `--bg-pattern: crosshatch` + dar `--bg-pattern-size` + koyu palet
+
+En yeni alanların (seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu + rengi + boşluğu, yoğunluk) hepsini bir arada gösteren, veritabanına karşı doğrulanmış örnek için: [`examples/detay-vitrini.json`](./examples/detay-vitrini.json); eski nesil alanların (parıltı/bulanıklık/harf aralığı/geçiş hızı) örneği için [`examples/nebula-glow.json`](./examples/nebula-glow.json).
 
 ## Nasıl çalışır (kısaca)
 

@@ -21,8 +21,9 @@
     "--border-style": "dashed",
     "--gradient-angle": "250deg",
     "--selection-color": "#7c5cffcc",
-    "--bg-pattern": "grid",
+    "--bg-pattern": "crosshatch",
     "--bg-pattern-color": "#7c5cff55",
+    "--bg-pattern-size": "18px",
     "--density-scale": "0.9"
   }
 }

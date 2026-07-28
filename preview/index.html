@@ -177,11 +177,15 @@
   /* ————— Mock arayüz (sağ panel) ————— */
   .device {
     position: relative;
-    /* --bg-pattern demo: kapalı-liste bir isim (dots/grid/diagonal) JS'te GERÇEK
-       gradyan değerine çözülüp --bg-pattern-image olarak yazılıyor (bkz.
-       themeEngine.ts'teki BG_PATTERN_IMAGES ile birebir aynı mantık) — ham isim
-       hiçbir zaman doğrudan CSS'e yazılmıyor. */
+    /* --bg-pattern demo: kapalı-liste bir isim (dots/grid/diagonal/crosshatch/
+       horizontal/vertical) JS'te GERÇEK gradyan değerine çözülüp
+       --bg-pattern-image olarak yazılıyor (bkz. themeEngine.ts'teki
+       BG_PATTERN_IMAGES ile birebir aynı mantık) — ham isim hiçbir zaman
+       doğrudan CSS'e yazılmıyor. Sadece "dots" gerçek background-size tiling'e
+       ihtiyaç duyar (--bg-pattern-tile-size); diğerleri kendi kendine döşenen
+       repeating-gradient olduğu için "auto" kalır. */
     background: var(--bg-pattern-image, none), var(--color-bg, #070b16);
+    background-size: var(--bg-pattern-tile-size, auto), auto;
     border: 1px var(--border-style, solid) var(--color-border, #283355);
     border-radius: 18px;
     overflow: hidden;
@@ -661,7 +665,8 @@
       radius: {
         "--radius-lg": "0.75rem", "--stroke-thin": "1px",
         "--border-style": "dashed", "--gradient-angle": "250deg",
-        "--selection-color": "#7c5cffcc", "--bg-pattern": "grid", "--bg-pattern-color": "#7c5cff55",
+        "--selection-color": "#7c5cffcc", "--bg-pattern": "crosshatch", "--bg-pattern-color": "#7c5cff55",
+        "--bg-pattern-size": "18px",
         "--density-scale": "0.9"
       }
     },
@@ -687,7 +692,8 @@
   var ALLOWED_LENGTH_KEYS = [
     "--radius", "--radius-sm", "--radius-md", "--radius-lg", "--radius-xl", "--radius-2xl", "--radius-3xl",
     "--stroke-thin", "--stroke-thick", "--stroke-bevel-light", "--stroke-bevel-dark",
-    "--blur-sm", "--blur-md", "--blur-xl", "--blur-2xl", "--blur-3xl"
+    "--blur-sm", "--blur-md", "--blur-xl", "--blur-2xl", "--blur-3xl",
+    "--bg-pattern-size"
   ];
   var ALLOWED_WEIGHT_KEYS = [
     "--font-weight-normal", "--font-weight-medium", "--font-weight-semibold",
@@ -710,18 +716,36 @@
     ALLOWED_BG_PATTERN_COLOR_KEYS, ALLOWED_DENSITY_KEYS
   );
   var BG_PATTERN_DERIVED_KEY = "--bg-pattern-image";
+  // Sadece "dots" gerçek background-size tiling'e ihtiyaç duyar (tek noktalı
+  // radial-gradient'ı 2D bir kafese döşemenin başka yolu yok); diğer tüm desenler
+  // kendi kendine döşenen repeating-gradient olduğu için "auto" kalmalı — aksi
+  // halde küçük bir kutuya sıkıştırılıp bozuk/minik bir desen üretirler.
+  var BG_PATTERN_TILE_SIZE_KEY = "--bg-pattern-tile-size";
 
   // themeEngine.ts'teki BG_PATTERN_IMAGES ile birebir aynı — kapalı liste isim →
   // gerçek gradyan değeri. Kullanıcıdan asla URL/görsel kabul edilmez. Çizgi/nokta
-  // rengi --bg-pattern-color ile ayarlanabilir; tanımsızsa nötr beyaz-yarısaydam
-  // ton (eski davranış) korunur.
+  // rengi --bg-pattern-color, boşluğu --bg-pattern-size ile ayarlanabilir;
+  // tanımsızsa her desenin kendi nötr varsayılanı korunur.
+  //
+  // v3 bug fix: eski değerler "<position>/<size>" eki taşıyordu (ör. "0 0/22px
+  // 22px") — bu sözdizimi SADECE "background" kısaltmasında geçerli,
+  // "background-image" özelliğinde DEĞİL (Serçe uygulamasındaki .panel-card/
+  // .panel-deep kuralları background-image kullanıyor) — geçersiz değer tüm
+  // katmanı sessizce iptal ediyordu, sadece boyut eki taşımayan "diagonal"
+  // çalışıyordu. Artık "dots" için boyut ayrık BG_PATTERN_TILE_SIZE_KEY
+  // üzerinden background-size'a, diğerleri için ise gradyanın kendi durak
+  // uzunluğuna (var(--bg-pattern-size, N)) gömülüyor — hiçbiri artık
+  // <position>/<size> eki taşımıyor.
   var BG_PATTERN_IMAGES = {
-    dots: "radial-gradient(circle at 1px 1px, var(--bg-pattern-color, rgba(255,255,255,.06)) 1px, transparent 0) 0 0/22px 22px",
-    grid: "linear-gradient(var(--bg-pattern-color, rgba(255,255,255,.045)) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, var(--bg-pattern-color, rgba(255,255,255,.045)) 1px, transparent 1px) 0 0/28px 28px",
-    diagonal: "repeating-linear-gradient(45deg, var(--bg-pattern-color, rgba(255,255,255,.035)) 0 1px, transparent 1px 14px)"
+    dots: "radial-gradient(circle at 1px 1px, var(--bg-pattern-color, rgba(255,255,255,.07)) 1px, transparent 0)",
+    grid: "repeating-linear-gradient(0deg, var(--bg-pattern-color, rgba(255,255,255,.045)) 0 1px, transparent 1px var(--bg-pattern-size, 28px)), repeating-linear-gradient(90deg, var(--bg-pattern-color, rgba(255,255,255,.045)) 0 1px, transparent 1px var(--bg-pattern-size, 28px))",
+    diagonal: "repeating-linear-gradient(45deg, var(--bg-pattern-color, rgba(255,255,255,.035)) 0 1px, transparent 1px var(--bg-pattern-size, 14px))",
+    crosshatch: "repeating-linear-gradient(45deg, var(--bg-pattern-color, rgba(255,255,255,.035)) 0 1px, transparent 1px var(--bg-pattern-size, 16px)), repeating-linear-gradient(-45deg, var(--bg-pattern-color, rgba(255,255,255,.035)) 0 1px, transparent 1px var(--bg-pattern-size, 16px))",
+    horizontal: "repeating-linear-gradient(0deg, var(--bg-pattern-color, rgba(255,255,255,.04)) 0 1px, transparent 1px var(--bg-pattern-size, 20px))",
+    vertical: "repeating-linear-gradient(90deg, var(--bg-pattern-color, rgba(255,255,255,.04)) 0 1px, transparent 1px var(--bg-pattern-size, 20px))"
   };
   var BORDER_STYLE_VALUES = ["solid", "dashed", "dotted"];
-  var BG_PATTERN_VALUES = ["none", "dots", "grid", "diagonal"];
+  var BG_PATTERN_VALUES = ["none", "dots", "grid", "diagonal", "crosshatch", "horizontal", "vertical"];
 
   var RE_COLOR_HEX = /^#[0-9a-f]{6}$/i;
   var RE_COLOR_RGB = /^rgba?\(/i;
@@ -829,12 +853,17 @@
   function applyToDevice(payload) {
     ALL_APPLIED_KEYS.forEach(function (k) { device.style.removeProperty(k); });
     device.style.removeProperty(BG_PATTERN_DERIVED_KEY);
+    device.style.removeProperty(BG_PATTERN_TILE_SIZE_KEY);
     Object.keys(payload.colors || {}).forEach(function (k) { device.style.setProperty(k, payload.colors[k]); });
     Object.keys(payload.radius || {}).forEach(function (k) {
       var val = payload.radius[k];
       if (k === "--bg-pattern") {
         var resolved = BG_PATTERN_IMAGES[val];
         if (resolved) device.style.setProperty(BG_PATTERN_DERIVED_KEY, resolved);
+        device.style.setProperty(
+          BG_PATTERN_TILE_SIZE_KEY,
+          val === "dots" ? "var(--bg-pattern-size, 22px) var(--bg-pattern-size, 22px)" : "auto"
+        );
         return;
       }
       device.style.setProperty(k, val);
@@ -845,6 +874,7 @@
   function resetDevice() {
     ALL_APPLIED_KEYS.forEach(function (k) { device.style.removeProperty(k); });
     device.style.removeProperty(BG_PATTERN_DERIVED_KEY);
+    device.style.removeProperty(BG_PATTERN_TILE_SIZE_KEY);
     contrastBox.innerHTML = '<p style="font-size:12px; color:var(--panel-muted); margin:0;">Geçerli bir tema uygulayın.</p>';
   }
 

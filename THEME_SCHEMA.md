@@ -18,7 +18,7 @@ Doğrulama hem sunucu tarafında (Postgres `BEFORE INSERT/UPDATE` trigger'ı, `v
 
 - `name` — string, tema adı (sunucudaki #tema-onay kanalına gönderirken kullanılır, veritabanı alanı ayrı tutulur).
 - `colors` — **zorunlu**, aşağıdaki 13 anahtardan istediğiniz kadarını içerebilen obje.
-- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + kenarlık stili + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı + seçim rengi + gradyan açısı + arkaplan dokusu (+ doku rengi) + yoğunluk olmak üzere **34 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
+- `radius` — **opsiyonel**, adı tarihsel nedenlerle "radius" ama aslında köşe yuvarlaklığı + kenarlık kalınlığı + kenarlık asimetrisi (bevel) + kenarlık stili + yazı kalınlığı + harf aralığı + bulanıklık + parıltı rengi + geçiş hızı + seçim rengi + gradyan açısı + arkaplan dokusu (+ doku rengi + doku boşluğu) + yoğunluk olmak üzere **35 anahtardan** istediğiniz kadarını içerebilen genel bir "görünüm" objesi (aşağıya bakın). Boş obje (`{}`) veya alanın tamamen atlanması geçerlidir — bu durumda Serçe'nin varsayılan değerleri korunur.
 
 Şemada olmayan bir tema, otomatik yayınlanmaz; **her gönderim yayınlanmadan önce ekip tarafından elle incelenir** (bkz. [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
@@ -222,16 +222,32 @@ Not: uygulamanın kendi kasıtlı `border-dashed`/`border-dotted` kullanımları
 | Anahtar | Nerede kullanılır |
 |---|---|
 | `--bg-pattern` | Sadece sayfa zemininde DEĞİL — kanal listesi, üye paneli, sohbet arka planı, ayar/boost/başarım/sticker kartları dahil uygulamanın TÜM "kutu" yüzeylerinde görünen hafif, dahili bir doku katmanı |
-| `--bg-pattern-color` | Dokunun çizgi/nokta rengi — opsiyonel, tanımlanmazsa nötr beyaz-yarısaydam ton kullanılır |
+| `--bg-pattern-color` | Dokunun çizgi/nokta rengi — opsiyonel, tanımlanmazsa her desenin kendi nötr beyaz-yarısaydam tonu kullanılır |
+| `--bg-pattern-size` | Dokunun boşluğu/aralığı (tüm desenler için tek, ortak bir kaydırıcı) — opsiyonel, tanımlanmazsa her desenin kendi doğal aralığı kullanılır |
 
-**Kullanıcıdan asla dışarıdan bir URL veya görsel kabul edilmez** — sadece önceden tanımlı, kapalı bir isim listesinden seçim yapılır; Serçe bu ismi kendi dahili gradyan desenine çözer. Doku rengi ayrı bir renk alanıyla ayarlanabilir, ama desenin şekli (nokta/ızgara/çapraz çizgi) hep bu 4 seçenekten biri kalır.
+**Kullanıcıdan asla dışarıdan bir URL veya görsel kabul edilmez** — sadece önceden tanımlı, kapalı bir isim listesinden seçim yapılır; Serçe bu ismi kendi dahili gradyan desenine çözer.
+
+**7 desen seçeneği:**
+
+| Değer | Görünüm | Varsayılan aralık |
+|---|---|---|
+| `none` | Doku yok (varsayılan) | — |
+| `dots` | Noktalar — ince nokta kafesi | 22px |
+| `grid` | Izgara — ince yatay+dikey çizgiler | 28px |
+| `diagonal` | Çapraz çizgi — tek yönlü (45°) ince çizgiler | 14px |
+| `crosshatch` | Çift çapraz — iki yönde (45°/-45°) kesişen çizgiler, "kafes" hissi | 16px |
+| `horizontal` | Yatay çizgiler | 20px |
+| `vertical` | Dikey çizgiler | 20px |
 
 **Değer formatı:**
 
 ```
---bg-pattern:       none | dots | grid | diagonal   (kapalı liste)
+--bg-pattern:       none | dots | grid | diagonal | crosshatch | horizontal | vertical   (kapalı liste)
 --bg-pattern-color: #rrggbb veya #rrggbbaa veya rgba(...)   (glow/seçim rengiyle aynı format)
+--bg-pattern-size:  Npx / Nrem / Nem   (kalınlık/radius alanlarıyla aynı uzunluk formatı)
 ```
+
+> **v3 düzeltmesi:** İlk sürümde `dots`/`grid` desenleri gerçek uygulamada (yalnızca `body` zemininde değil, kart/panel yüzeylerinde de) görünmüyordu — sadece `diagonal` çalışıyordu. Kök sebep: eski değerler CSS'in `background` KISALTMA özelliğine özgü bir `<position>/<size>` eki taşıyordu, ama kart/panel kuralları bu ekin GEÇERSİZ olduğu `background-image` özelliğini kullanıyordu — geçersiz değer, tüm katmanı sessizce iptal ediyordu. `dots`/`grid` artık ayrı bir `background-size` mekanizmasıyla, diğer desenler ise kendi kendine döşenen `repeating-linear-gradient` durak-uzunluklarıyla çalışıyor; hiçbiri artık `<position>/<size>` eki taşımıyor.
 
 ### Yoğunluk (density)
 
@@ -278,7 +294,7 @@ Bu 6 resmi temanın dışında, **sadece belirli yeni alanları göstermek için
 
 - [`nebula-glow.json`](./examples/nebula-glow.json) — turuncu/mor neon "glow" gölgeler, sıkı tracking'li iri başlıklar, güçlü buzlu-cam bulanıklığı ve standarttan %70 daha yavaş/"sakin" geçiş hızı
 - [`kabartma-buton.json`](./examples/kabartma-buton.json) — `--stroke-bevel-light`/`--stroke-bevel-dark` ile Windows95/Kahoot tarzı "basılabilir, kabartma" (3D embossed) buton kenarlığı örneği
-- [`detay-vitrini.json`](./examples/detay-vitrini.json) — en yeni 5 alanın (seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu, yoğunluk) hepsini bir arada gösteren örnek
+- [`detay-vitrini.json`](./examples/detay-vitrini.json) — en yeni alanların (seçim rengi, gradyan açısı, kenarlık stili, arkaplan dokusu + rengi + boşluğu, yoğunluk) hepsini bir arada gösteren örnek
 
 ## `radius` değerlerinin sınırı yok — aşırı büyük değerler "hap" şekli üretir
 
